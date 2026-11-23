@@ -772,3 +772,6 @@ html.pt-doc-open { overflow: hidden; }
     .pt-success, .pt-success-title, .pt-success-text, .pt-success.is-drawn .pt-success-glow { animation: none; }
     .pt-success-btn, .pt-success .pt-done-actions { opacity: 1; transform: none; animation: none !important; }
 }
+// Pop-up tabs: no browser focus ring after a click (keyboard users still get one).
+.pt-doc-tabs button:focus:not(:focus-visible) { outline: none; box-shadow: none; }
+.pt-doc-tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

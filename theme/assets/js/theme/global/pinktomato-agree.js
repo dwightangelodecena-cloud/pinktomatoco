@@ -13,7 +13,7 @@ function loadDoc(url) {
         cache[url] = fetch(url, { credentials: 'same-origin' })
             .then((r) => (r.ok ? r.text() : Promise.reject(new Error('missing'))))
             .then((html) => {
-                const page = new DOMParser().parseFromString(html, 'text/html').querySelector('.page.rte, .page-content, main');
+                const page = new DOMParser().parseFromString(html, 'text/html').querySelector('.pt-page-body, .page.rte, .page-content, main');
                 if (!page) throw new Error('missing');
                 const heading = page.querySelector('h1');
                 if (heading) heading.remove();
