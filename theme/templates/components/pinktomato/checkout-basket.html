@@ -1,0 +1,304 @@
+{{!-- Checkout "set aside" basket: drag an item from the Order Summary into the basket on the right to take it
+      out of this order (it is kept in the basket on this device), and move it back any time.
+      Self-contained (the checkout page does not load the shop's theme scripts). Uses the Storefront Cart API. --}}
+<style>
+    .pt-basket { position: fixed; right: 22px; top: 50%; z-index: 9990; display: grid; justify-items: center; gap: 6px; transform: translateY(-50%); font-family: 'DM Sans', system-ui, sans-serif; }
+    .pt-basket-btn { position: relative; display: grid; place-items: center; width: 84px; height: 84px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+        background: radial-gradient(circle at 50% 35%, #fff 0%, #fbefe9 70%); box-shadow: 0 14px 34px rgba(74, 35, 41, .18), 0 0 0 1px #ecd9d1;
+        transition: transform .45s cubic-bezier(.34, 1.56, .64, 1), box-shadow .35s; }
+    .pt-basket-btn:hover { transform: translateY(-3px); }
+    .pt-basket-btn svg { width: 54px; height: 54px; overflow: visible; }
+    .pt-basket-handle { transform-origin: 32px 30px; transition: transform .45s cubic-bezier(.34, 1.56, .64, 1); }
+    .pt-basket-count { position: absolute; top: 4px; right: 4px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 999px; font-size: 12px; font-weight: 700; line-height: 24px; color: #fff; background: #c8474f; box-shadow: 0 4px 10px rgba(200, 71, 79, .35); }
+    .pt-basket-count[hidden] { display: none; }
+    .pt-basket-label { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #75666b; }
+    .pt-basket-hint { position: absolute; right: 100%; top: 50%; margin-right: 14px; width: 170px; padding: 10px 12px; border-radius: 12px; font-size: 12px; line-height: 1.4; color: #fff; background: #2b2024; opacity: 0; transform: translate(10px, -50%); pointer-events: none; transition: opacity .3s, transform .3s; }
+    /* While dragging: the basket wakes up, its handle lifts and it glows */
+    body.pt-dragging .pt-basket-btn { transform: scale(1.18); box-shadow: 0 0 0 6px rgba(245, 166, 90, .25), 0 20px 44px rgba(74, 35, 41, .25); }
+    body.pt-dragging .pt-basket-handle { transform: rotate(-24deg) translateY(-4px); }
+    body.pt-dragging .pt-basket-hint { opacity: 1; transform: translate(0, -50%); }
+    .pt-basket.is-over .pt-basket-btn { transform: scale(1.32); box-shadow: 0 0 0 10px rgba(245, 166, 90, .35), 0 0 40px rgba(245, 150, 80, .55); animation: pt-basket-wiggle .5s ease-in-out infinite; }
+    .pt-basket.is-catch .pt-basket-btn { animation: pt-basket-catch .6s cubic-bezier(.34, 1.56, .64, 1); }
+    @keyframes pt-basket-wiggle { 0%, 100% { rotate: 0deg; } 25% { rotate: -6deg; } 75% { rotate: 6deg; } }
+    @keyframes pt-basket-catch { 0% { transform: scale(1.3); } 40% { transform: scale(.88) translateY(6px); } 100% { transform: none; } }
+    /* The item being dragged */
+    .pt-drag-ghost { position: fixed; z-index: 9995; pointer-events: none; margin: 0; padding: 10px 12px; list-style: none; border-radius: 14px; background: #fffaf6;
+        box-shadow: 0 24px 50px rgba(74, 35, 41, .3), 0 0 0 1px rgba(245, 166, 90, .5); transform-origin: 30% 30%; transition: transform .12s; }
+    .pt-drag-ghost.is-flying { transition: left .5s cubic-bezier(.5, 0, .75, 0), top .5s cubic-bezier(.5, 0, .75, 0), transform .5s ease-in, opacity .5s ease-in; }
+    .pt-drag-ghost.is-back { transition: left .4s cubic-bezier(.16, 1, .3, 1), top .4s cubic-bezier(.16, 1, .3, 1), transform .4s; }
+    .productList-item.pt-draggable { cursor: grab; touch-action: pan-y; transition: opacity .25s; border-radius: 12px; user-select: none; -webkit-user-select: none; }
+    .productList-item.pt-draggable img { -webkit-user-drag: none; pointer-events: none; }
+    body.pt-dragging, body.pt-dragging * { cursor: grabbing !important; user-select: none !important; }
+    .productList-item.pt-draggable:hover { background: rgba(245, 166, 90, .07); }
+    .productList-item.pt-lifted { opacity: .25; }
+    .pt-aside-link { margin-top: 4px; padding: 0; border: 0; background: none; font: inherit; font-size: 12px; font-weight: 600; color: #a83a42; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    /* The basket panel */
+    .pt-basket-panel { position: fixed; right: 22px; top: 50%; z-index: 9996; width: min(340px, calc(100vw - 32px)); max-height: 70vh; overflow: auto; padding: 18px; border-radius: 22px; background: #fffaf6; box-shadow: 0 30px 70px rgba(43, 32, 36, .28), 0 0 0 1px #ecd9d1; transform: translate(0, -50%) scale(.96); opacity: 0; pointer-events: none; transition: opacity .3s, transform .35s cubic-bezier(.16, 1, .3, 1); font-family: 'DM Sans', system-ui, sans-serif; }
+    .pt-basket-panel.is-open { opacity: 1; transform: translate(0, -50%); pointer-events: auto; }
+    .pt-basket-panel h3 { margin: 0 0 4px; font: 500 22px/1.2 'Fraunces', Georgia, serif; color: #2b2024; }
+    .pt-basket-panel > p { margin: 0 0 12px; font-size: 13px; color: #75666b; }
+    .pt-basket-panel ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+    .pt-basket-panel li { display: grid; grid-template-columns: 48px 1fr; gap: 10px; padding: 10px; border-radius: 14px; background: #fff; border: 1px solid #f0e2db; animation: pt-basket-row .4s cubic-bezier(.16, 1, .3, 1) both; }
+    .pt-basket-panel li img { width: 48px; height: 48px; object-fit: cover; border-radius: 10px; }
+    .pt-basket-panel strong { display: block; font-size: 14px; color: #2b2024; }
+    .pt-basket-panel small { display: block; font-size: 12px; color: #75666b; }
+    .pt-basket-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    .pt-basket-actions button { padding: 6px 12px; border-radius: 999px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .pt-basket-back { color: #fff; background: #c8474f; border: 0; }
+    .pt-basket-remove { color: #5c4f53; background: #fff; border: 1px solid #e2d2cc; }
+    .pt-basket-close { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border: 1px solid #ecd9d1; border-radius: 50%; background: #fff; font-size: 18px; line-height: 1; cursor: pointer; }
+    .pt-basket-empty { padding: 18px 8px; text-align: center; font-size: 13px; color: #75666b; }
+    .pt-basket-toast { position: fixed; left: 50%; bottom: 26px; z-index: 9997; padding: 12px 18px; border-radius: 999px; font: 600 14px 'DM Sans', system-ui, sans-serif; color: #fff; background: #2b2024; box-shadow: 0 14px 30px rgba(0, 0, 0, .25); transform: translate(-50%, 20px); opacity: 0; transition: opacity .3s, transform .3s; }
+    .pt-basket-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+    @keyframes pt-basket-row { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+    @media (max-width: 800px) {
+        .pt-basket { top: auto; bottom: 18px; right: 14px; transform: none; }
+        .pt-basket-btn { width: 66px; height: 66px; }
+        .pt-basket-btn svg { width: 42px; height: 42px; }
+        .pt-basket-label, .pt-basket-hint { display: none; }
+        .pt-basket-panel { top: auto; bottom: 96px; right: 16px; transform: translateY(10px) scale(.96); }
+        .pt-basket-panel.is-open { transform: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .pt-basket-btn, .pt-basket-handle, .pt-drag-ghost, .pt-basket-panel { transition: none !important; animation: none !important; }
+        .pt-basket.is-over .pt-basket-btn, .pt-basket.is-catch .pt-basket-btn { animation: none !important; }
+    }
+</style>
+<script nonce="{{nonce}}">
+(function () {
+    var KEY = 'pt-basket';
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var read = function () { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } };
+    var write = function (list) { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {} };
+    var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); };
+    var money = function (n) { return '$' + Number(n || 0).toFixed(2); };
+
+    function api(method, url, body) {
+        return fetch(url, { method: method, credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: body ? JSON.stringify(body) : undefined })
+            .then(function (r) { if (!r.ok && r.status !== 204) throw new Error('cart ' + r.status); return r.status === 204 ? null : r.json().catch(function () { return null; }); });
+    }
+    function getCart() {
+        return api('GET', '/api/storefront/carts?include=lineItems.physicalItems.options').then(function (carts) { return (carts && carts[0]) || null; });
+    }
+
+    // ---- UI ----
+    var basket = document.createElement('div');
+    basket.className = 'pt-basket';
+    basket.innerHTML = '<span class="pt-basket-hint">Drop it here to set it aside. It won’t be in this order.</span>'
+        + '<button type="button" class="pt-basket-btn" aria-label="Basket: items set aside">'
+        + '<svg viewBox="0 0 64 64" aria-hidden="true">'
+        + '<path class="pt-basket-handle" d="M18 30 C18 12, 46 12, 46 30" fill="none" stroke="#a8754f" stroke-width="4" stroke-linecap="round"/>'
+        + '<path d="M8 30 H56 L50 56 Q49 59 46 59 H18 Q15 59 14 56 Z" fill="#d9a777" stroke="#a8754f" stroke-width="2" stroke-linejoin="round"/>'
+        + '<path d="M11 38 H53 M13 46 H51 M15 53 H49" stroke="#b9875c" stroke-width="2"/>'
+        + '<path d="M22 31 L20 58 M32 31 V58 M42 31 L44 58" stroke="#b9875c" stroke-width="2"/>'
+        + '<rect x="6" y="27" width="52" height="6" rx="3" fill="#c8474f"/></svg>'
+        + '<span class="pt-basket-count" hidden>0</span></button>'
+        + '<span class="pt-basket-label">Basket</span>';
+    var panel = document.createElement('div');
+    panel.className = 'pt-basket-panel';
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-label', 'Items set aside');
+    var toast = document.createElement('div');
+    toast.className = 'pt-basket-toast';
+    toast.setAttribute('role', 'status');
+    var btn = basket.querySelector('.pt-basket-btn');
+    var count = basket.querySelector('.pt-basket-count');
+
+    function say(text) {
+        toast.textContent = text;
+        toast.classList.add('is-on');
+        clearTimeout(say.t);
+        say.t = setTimeout(function () { toast.classList.remove('is-on'); }, 2600);
+    }
+    function paintCount() {
+        var n = read().length;
+        count.textContent = String(n);
+        count.hidden = n === 0;
+    }
+    function renderPanel() {
+        var list = read();
+        panel.innerHTML = '<button type="button" class="pt-basket-close" aria-label="Close">×</button><h3>Set aside</h3>'
+            + '<p>Not in this order. Move them back any time.</p>'
+            + (list.length ? '<ul>' + list.map(function (it, i) {
+                return '<li>' + (it.image ? '<img src="' + esc(it.image) + '" alt="">' : '<span></span>') + '<div><strong>' + esc(it.quantity) + ' × ' + esc(it.name) + '</strong>'
+                    + (it.options ? '<small>' + esc(it.options) + '</small>' : '') + '<small>' + money(it.price * it.quantity) + '</small>'
+                    + '<div class="pt-basket-actions"><button type="button" class="pt-basket-back" data-i="' + i + '">Move back to order</button>'
+                    + '<button type="button" class="pt-basket-remove" data-i="' + i + '">Remove</button></div></div></li>';
+            }).join('') + '</ul>' : '<p class="pt-basket-empty">Your basket is empty. Drag an item from your order here to set it aside.</p>');
+    }
+    btn.addEventListener('click', function () { renderPanel(); panel.classList.toggle('is-open'); });
+    panel.addEventListener('click', function (e) {
+        if (e.target.closest('.pt-basket-close')) { panel.classList.remove('is-open'); return; }
+        var back = e.target.closest('.pt-basket-back');
+        var rm = e.target.closest('.pt-basket-remove');
+        if (!back && !rm) return;
+        var list = read();
+        var i = Number((back || rm).getAttribute('data-i'));
+        var it = list[i];
+        if (!it) return;
+        if (rm) { list.splice(i, 1); write(list); paintCount(); renderPanel(); return; }
+        back.disabled = true;
+        back.textContent = 'Moving back…';
+        var line = { productId: it.productId, quantity: it.quantity };
+        if (it.variantId) line.variantId = it.variantId;
+        getCart().then(function (cart) {
+            return cart ? api('POST', '/api/storefront/carts/' + cart.id + '/items', { lineItems: [line] })
+                : api('POST', '/api/storefront/carts', { lineItems: [line] });
+        }).then(function () {
+            list.splice(i, 1);
+            write(list);
+            window.location.reload();
+        }).catch(function () {
+            back.disabled = false;
+            back.textContent = 'Move back to order';
+            say('That item could not be moved back. It may be sold out.');
+        });
+    });
+
+    // ---- Moving an item out of the order ----
+    function nameOf(row) {
+        var n = row.querySelector('.productList-name, [data-test="cart-item-product-title"]');
+        return (n ? n.textContent : row.textContent).replace(/^\s*\d+\s*x\s*/i, '').trim();
+    }
+    function setAside(row) {
+        var rows = Array.prototype.slice.call(document.querySelectorAll('.productList-item'));
+        if (rows.length <= 1) { say('Keep at least one item to check out.'); return Promise.resolve(false); }
+        return getCart().then(function (cart) {
+            if (!cart) throw new Error('no cart');
+            var items = cart.lineItems.physicalItems.concat(cart.lineItems.digitalItems || []);
+            var name = nameOf(row);
+            var same = rows.filter(function (r) { return nameOf(r) === name; });
+            var matches = items.filter(function (it) { return name.indexOf(it.name) === 0 || it.name === name; });
+            var item = matches[same.indexOf(row)] || matches[0];
+            if (!item) throw new Error('not found');
+            var list = read();
+            list.push({ productId: item.productId, variantId: item.variantId, quantity: item.quantity, name: item.name, image: item.imageUrl,
+                price: item.salePrice, options: (item.options || []).map(function (o) { return o.name + ': ' + o.value; }).join(', ') });
+            write(list);
+            return api('DELETE', '/api/storefront/carts/' + cart.id + '/items/' + item.id).then(function () { return true; });
+        });
+    }
+
+    var drag = null;
+    function overBasket(x, y) {
+        var r = btn.getBoundingClientRect();
+        var pad = 40;
+        return x > r.left - pad && x < r.right + pad && y > r.top - pad && y < r.bottom + pad;
+    }
+    function start(row, e) {
+        var r = row.getBoundingClientRect();
+        var ghost = document.createElement('ul');
+        ghost.className = 'pt-drag-ghost';
+        ghost.innerHTML = row.outerHTML;
+        ghost.style.width = r.width + 'px';
+        ghost.style.left = r.left + 'px';
+        ghost.style.top = r.top + 'px';
+        document.body.appendChild(ghost);
+        row.classList.add('pt-lifted');
+        document.body.classList.add('pt-dragging');
+        drag = { row: row, ghost: ghost, dx: e.clientX - r.left, dy: e.clientY - r.top, x0: r.left, y0: r.top, lastX: e.clientX };
+    }
+    function move(e) {
+        if (!drag) return;
+        var tilt = Math.max(-12, Math.min(12, (e.clientX - drag.lastX) * 0.8));
+        drag.lastX = e.clientX;
+        drag.ghost.style.left = (e.clientX - drag.dx) + 'px';
+        drag.ghost.style.top = (e.clientY - drag.dy) + 'px';
+        drag.ghost.style.transform = 'scale(.92) rotate(' + tilt + 'deg)';
+        basket.classList.toggle('is-over', overBasket(e.clientX, e.clientY));
+    }
+    function end(e) {
+        if (!drag) return;
+        var d = drag;
+        drag = null;
+        document.body.classList.remove('pt-dragging');
+        var hit = basket.classList.contains('is-over');
+        basket.classList.remove('is-over');
+        if (!hit) {
+            d.ghost.classList.add('is-back');
+            d.ghost.style.left = d.x0 + 'px';
+            d.ghost.style.top = d.y0 + 'px';
+            d.ghost.style.transform = 'none';
+            setTimeout(function () { d.ghost.remove(); d.row.classList.remove('pt-lifted'); }, reduced ? 0 : 400);
+            return;
+        }
+        // Into the basket: the item flies to its centre, shrinks and drops in; the basket catches it.
+        var b = btn.getBoundingClientRect();
+        d.ghost.classList.add('is-flying');
+        d.ghost.style.left = (b.left + b.width / 2 - 20) + 'px';
+        d.ghost.style.top = (b.top + b.height / 2 - 20) + 'px';
+        d.ghost.style.transform = 'scale(.12) rotate(20deg)';
+        d.ghost.style.opacity = '0';
+        setTimeout(function () {
+            d.ghost.remove();
+            basket.classList.remove('is-catch');
+            void basket.offsetWidth;
+            basket.classList.add('is-catch');
+        }, reduced ? 0 : 480);
+        setAside(d.row).then(function (done) {
+            if (!done) { d.row.classList.remove('pt-lifted'); return; }
+            paintCount();
+            say('Set aside. Updating your order…');
+            setTimeout(function () { window.location.reload(); }, reduced ? 200 : 1100);
+        }).catch(function () {
+            d.row.classList.remove('pt-lifted');
+            say('That item could not be set aside. Please try again.');
+        });
+    }
+
+    function wire(row) {
+        if (row.dataset.ptBasket) return;
+        row.dataset.ptBasket = '1';
+        row.classList.add('pt-draggable');
+        // The browser's own "drag this picture/text" would cancel ours.
+        row.addEventListener('dragstart', function (e) { e.preventDefault(); });
+        Array.prototype.slice.call(row.querySelectorAll('img')).forEach(function (img) { img.setAttribute('draggable', 'false'); });
+        var pending = null;
+        row.addEventListener('pointerdown', function (e) {
+            if (e.button !== 0 || e.target.closest('a, button, input, select')) return;
+            pending = { x: e.clientX, y: e.clientY, id: e.pointerId };
+        });
+        row.addEventListener('pointermove', function (e) {
+            if (!pending || drag) return;
+            if (Math.abs(e.clientX - pending.x) + Math.abs(e.clientY - pending.y) < 8) return;
+            try { row.setPointerCapture(pending.id); } catch (err) {}
+            start(row, e);
+            pending = null;
+        });
+        row.addEventListener('pointermove', move);
+        row.addEventListener('pointerup', function (e) { pending = null; end(e); });
+        row.addEventListener('pointercancel', function (e) { pending = null; end(e); });
+        // A plain button too, for keyboards and anyone who would rather not drag.
+        var body = row.querySelector('.productList-body, .product-body') || row;
+        var link = document.createElement('button');
+        link.type = 'button';
+        link.className = 'pt-aside-link';
+        link.textContent = 'Set aside';
+        link.addEventListener('click', function () {
+            link.disabled = true;
+            setAside(row).then(function (done) {
+                link.disabled = false;
+                if (!done) return;
+                paintCount();
+                basket.classList.add('is-catch');
+                say('Set aside. Updating your order…');
+                setTimeout(function () { window.location.reload(); }, 900);
+            }).catch(function () { link.disabled = false; say('That item could not be set aside. Please try again.'); });
+        });
+        body.appendChild(link);
+    }
+
+    function scan() {
+        Array.prototype.slice.call(document.querySelectorAll('.productList-item')).forEach(wire);
+    }
+    function init() {
+        document.body.appendChild(basket);
+        document.body.appendChild(panel);
+        document.body.appendChild(toast);
+        paintCount();
+        scan();
+        new MutationObserver(function () { scan(); }).observe(document.body, { childList: true, subtree: true });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
