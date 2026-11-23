@@ -5,6 +5,8 @@
 // Until an email service is connected there, both pages simply work the way BigCommerce does.
 import { playSuccess, successCard } from './pinktomato-success';
 
+import { PASSWORD_RULES, paintRules, rulesListHtml } from './pinktomato-password';
+
 const API = 'https://pinktomato-admin.pinktomato-admin.workers.dev/verify';
 const RESEND_AFTER = 30; // seconds
 const VERIFIED_KEY = 'pt-verified-signup';
@@ -306,7 +308,7 @@ function newPasswordScreen({ email, token }) {
         <div class="auth-heading">
             <span class="auth-step">${icon('lock', 22)}</span>
             <h1 tabindex="-1">Choose a new password</h1>
-            <p>For <strong>${esc(email)}</strong>. Use at least 7 characters, with letters and numbers.</p>
+            <p>For <strong>${esc(email)}</strong>. At least 8 characters, with a number and a symbol.</p>
         </div>
         <label class="auth-field form-field">
             <span class="form-field-title">New password</span>
@@ -321,22 +323,18 @@ function newPasswordScreen({ email, token }) {
                 <input class="auth-input" type="password" name="pt_again" autocomplete="new-password" required placeholder=" ">
             </span>
         </label>
-        <ul class="pt-pass-rules" aria-live="polite">
-            <li data-rule="len">At least 7 characters</li>
-            <li data-rule="mix">Letters and numbers</li>
-            <li data-rule="same">Both boxes match</li>
-        </ul>
+        ${rulesListHtml().replace('</ul>', '<li data-rule="same">Both boxes match</li></ul>')}
         <button type="submit" class="button button-primary auth-submit">Save and sign in</button>`;
 
     const fields = el.querySelectorAll('.auth-input');
     const pass = fields[0];
     const again = fields[1];
-    const rules = {
-        len: () => pass.value.length >= 7,
-        mix: () => /[a-z]/i.test(pass.value) && /\d/.test(pass.value),
-        same: () => pass.value.length > 0 && pass.value === again.value,
+    const rules = { same: () => pass.value.length > 0 && pass.value === again.value };
+    PASSWORD_RULES.forEach((rule) => { rules[rule.id] = () => rule.test(pass.value); });
+    const update = () => {
+        paintRules(el.querySelector('.pt-pass-rules'), pass.value);
+        el.querySelector('[data-rule="same"]').classList.toggle('is-met', rules.same());
     };
-    const update = () => Object.keys(rules).forEach((k) => el.querySelector(`[data-rule="${k}"]`).classList.toggle('is-met', rules[k]()));
     pass.addEventListener('input', update);
     again.addEventListener('input', update);
     el.querySelector('.auth-eye').addEventListener('click', (e) => {

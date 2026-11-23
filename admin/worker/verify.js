@@ -194,8 +194,9 @@ export async function verifyRoute(request, env, pathname, bcFor) {
   if (pathname === '/verify/reset' && purpose === 'reset') {
     if (!(await readToken(env, body.token, email, 'reset'))) return reply({ error: 'This step has timed out. Please start again.', expired: true }, 400);
     const password = String(body.password || '');
-    if (password.length < 7 || password.length > 100 || !/[a-z]/i.test(password) || !/\d/.test(password)) {
-      return reply({ error: 'Use at least 7 characters, with letters and numbers.' }, 400);
+    // Same rules as the shop (theme pinktomato-password.js): 8+ characters, a number and a symbol.
+    if (password.length < 8 || password.length > 100 || !/\d/.test(password) || !/[^A-Za-z0-9\s]/.test(password)) {
+      return reply({ error: 'Use at least 8 characters, with at least one number and one symbol.' }, 400);
     }
     const bc = await bcFor();
     const customer = await findCustomer(bc, email);
