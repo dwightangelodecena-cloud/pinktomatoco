@@ -429,6 +429,12 @@ function initForgot(form) {
 
 export default function pinkTomatoVerify() {
     const signup = document.querySelector('form[data-create-account-form]');
+    // A confirmed email is only remembered while the shopper is still on the sign-up page (so a
+    // BigCommerce error that reloads the form doesn't ask for a second code). Anywhere else,
+    // including "Your account is ready", it is forgotten: the next sign-up always asks for a code.
+    if (!signup) {
+        try { sessionStorage.removeItem(VERIFIED_KEY); } catch (e) { /* private mode */ }
+    }
     if (signup) initSignup(signup);
     const forgot = document.querySelector('form.forgot-password-form');
     if (forgot) initForgot(forgot);
