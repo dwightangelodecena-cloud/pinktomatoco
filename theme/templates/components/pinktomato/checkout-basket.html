@@ -51,18 +51,34 @@
     .pt-basket-toast { position: fixed; left: 50%; bottom: 26px; z-index: 9997; padding: 12px 18px; border-radius: 999px; font: 600 14px 'DM Sans', system-ui, sans-serif; color: #fff; background: #2b2024; box-shadow: 0 14px 30px rgba(0, 0, 0, .25); transform: translate(-50%, 20px); opacity: 0; transition: opacity .3s, transform .3s; }
     .pt-basket-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
     @keyframes pt-basket-row { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
-    @media (max-width: 800px) {
-        .pt-basket { top: auto; bottom: 18px; right: 14px; transform: none; }
-        .pt-basket-btn { width: 66px; height: 66px; }
-        .pt-basket-btn svg { width: 42px; height: 42px; }
-        .pt-basket-label, .pt-basket-hint { display: none; }
-        .pt-basket-panel { top: auto; bottom: 96px; right: 16px; transform: translateY(10px) scale(.96); }
-        .pt-basket-panel.is-open { transform: none; }
-    }
     @media (prefers-reduced-motion: reduce) {
         .pt-basket-btn, .pt-basket-handle, .pt-drag-ghost, .pt-basket-panel { transition: none !important; animation: none !important; }
         .pt-basket.is-over .pt-basket-btn, .pt-basket.is-catch .pt-basket-btn { animation: none !important; }
     }
+
+    /* ---- Bigger basket, placed beside or under the Order Summary (see place()), with an instruction ---- */
+    .pt-basket { position: fixed; right: auto; transform: none; width: 190px; gap: 10px; text-align: center; transition: top .25s ease; }
+    .pt-basket-hint { display: none !important; }
+    .pt-basket-btn { width: 128px; height: 128px; }
+    .pt-basket-btn svg { width: 80px; height: 80px; }
+    .pt-basket-count { top: 8px; right: 8px; min-width: 28px; height: 28px; font-size: 13px; line-height: 28px; }
+    .pt-basket-label { font-size: 13px; letter-spacing: .14em; color: #2b2024; }
+    .pt-basket-help { margin: 0; max-width: 190px; font-size: 13px; line-height: 1.45; color: #75666b; transition: color .25s; }
+    body.pt-dragging .pt-basket-help { font-weight: 700; color: #a83a42; }
+    .pt-basket.is-below { box-sizing: border-box; max-width: 100%; position: static; display: grid; grid-template-columns: auto 1fr; align-items: center; justify-items: start; gap: 4px 16px; width: auto; margin: 16px 0 0; padding: 16px 18px; border: 1.5px dashed #e2c3b8; border-radius: 20px; background: #fffaf6; text-align: left; }
+    .pt-basket.is-below .pt-basket-btn { grid-row: span 2; width: 88px; height: 88px; }
+    .pt-basket.is-below .pt-basket-btn svg { width: 56px; height: 56px; }
+    .pt-basket.is-below .pt-basket-help { max-width: none; }
+    body.pt-dragging .pt-basket.is-below { border-color: #f5a65a; background: #fff4ea; }
+    /* Phones: a small round basket floating above the bottom order bar. */
+    .pt-basket.is-phone { position: fixed; left: auto; right: 14px; top: auto; bottom: 108px; width: auto; gap: 0; }
+    .pt-basket.is-phone .pt-basket-btn { width: 64px; height: 64px; }
+    .pt-basket.is-phone .pt-basket-btn svg { width: 40px; height: 40px; }
+    .pt-basket.is-phone .pt-basket-count { top: -2px; right: -2px; }
+    .pt-basket.is-phone .pt-basket-label, .pt-basket.is-phone .pt-basket-help { display: none; }
+    /* The list of set-aside items opens in the middle of the screen. */
+    .pt-basket-panel { left: 50% !important; right: auto !important; top: 50% !important; bottom: auto !important; transform: translate(-50%, -46%) scale(.96) !important; }
+    .pt-basket-panel.is-open { transform: translate(-50%, -50%) !important; }
 </style>
 <script nonce="{{nonce}}">
 (function () {
@@ -93,7 +109,9 @@
         + '<path d="M22 31 L20 58 M32 31 V58 M42 31 L44 58" stroke="#b9875c" stroke-width="2"/>'
         + '<rect x="6" y="27" width="52" height="6" rx="3" fill="#c8474f"/></svg>'
         + '<span class="pt-basket-count" hidden>0</span></button>'
-        + '<span class="pt-basket-label">Basket</span>';
+        + '<span class="pt-basket-label">Basket</span>'
+        + '<p class="pt-basket-help" data-idle="Not ready for something? Drag it here, or tap Set aside. It won’t be in this order, and you can move it back any time." data-drag="Drop it here to set it aside">'
+        + 'Not ready for something? Drag it here, or tap Set aside. It won’t be in this order, and you can move it back any time.</p>';
     var panel = document.createElement('div');
     panel.className = 'pt-basket-panel';
     panel.setAttribute('role', 'dialog');
@@ -291,13 +309,70 @@
     function scan() {
         Array.prototype.slice.call(document.querySelectorAll('.productList-item')).forEach(wire);
     }
+    // ---- Where the basket sits ----
+    // Beside the Order Summary when there is room: centred in the free space to its right and level with
+    // the middle of the card (it follows the card while scrolling). Otherwise centred under the card.
+    var help = basket.querySelector('.pt-basket-help');
+    var placing = 0;
+    function summaryEl() {
+        // The card itself (not the column around it), so "beside" and "centre" are measured from the card.
+        return document.querySelector('article.optimizedCheckout-orderSummary') || document.querySelector('.optimizedCheckout-orderSummary') || document.querySelector('aside.layout-cart');
+    }
+    function columnOf(card) {
+        return card.closest('aside.layout-cart, .layout-cart') || card.parentNode;
+    }
+    function place() {
+        placing = 0;
+        // Phones: the summary is a bar fixed to the bottom of the screen, so the basket floats just above it.
+        if (window.innerWidth <= 800) {
+            if (basket.parentNode !== document.body) document.body.appendChild(basket);
+            basket.classList.remove('is-side', 'is-below');
+            basket.classList.add('is-phone');
+            basket.style.left = '';
+            basket.style.top = '';
+            return;
+        }
+        basket.classList.remove('is-phone');
+        var card = summaryEl();
+        if (!card) return;
+        var r = card.getBoundingClientRect();
+        var free = window.innerWidth - r.right;
+        var W = 190;
+        if (free >= W + 32 && window.innerWidth > 800) {
+            if (basket.parentNode !== document.body) document.body.appendChild(basket);
+            basket.classList.add('is-side');
+            basket.classList.remove('is-below');
+            var H = basket.offsetHeight || 260;
+            var top = r.top + r.height / 2 - H / 2;
+            top = Math.max(90, Math.min(window.innerHeight - H - 20, top));
+            basket.style.left = Math.round(r.right + (free - W) / 2) + 'px';
+            basket.style.top = Math.round(top) + 'px';
+        } else {
+            basket.classList.remove('is-side');
+            basket.classList.add('is-below');
+            basket.style.left = '';
+            basket.style.top = '';
+            // Inside the summary column, right under the card.
+            var col = columnOf(card);
+            if (col && basket.parentNode !== col) col.appendChild(basket);
+        }
+    }
+    function queuePlace() { if (!placing) placing = requestAnimationFrame(place); }
+
     function init() {
         document.body.appendChild(basket);
         document.body.appendChild(panel);
         document.body.appendChild(toast);
         paintCount();
         scan();
-        new MutationObserver(function () { scan(); }).observe(document.body, { childList: true, subtree: true });
+        place();
+        window.addEventListener('resize', queuePlace);
+        window.addEventListener('scroll', queuePlace, { passive: true });
+        new MutationObserver(function () { scan(); queuePlace(); }).observe(document.body, { childList: true, subtree: true });
+        // Instruction changes while dragging.
+        new MutationObserver(function () {
+            help.textContent = document.body.classList.contains('pt-dragging') ? help.getAttribute('data-drag') : help.getAttribute('data-idle');
+        }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
