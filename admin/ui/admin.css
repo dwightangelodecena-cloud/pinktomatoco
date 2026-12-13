@@ -389,8 +389,29 @@ a.admin-tile:hover { border-color: var(--accent); transform: translateY(-2px); }
 .product-preview-cart { display: grid; place-items: center; min-height: 44px; border-radius: 999px; color: #fff; background: var(--accent, #c8474f); font-weight: 700; }
 .product-preview-story { display: grid; gap: 16px; font-size: 14px; line-height: 1.6; }
 .product-preview-story p { margin: 0 0 8px; }
-.cropper-cutout { max-width: 460px; font-size: 14px; }
-.cropper-cutout small { display: block; color: var(--muted); font-size: 12px; }
+/* Remove-the-background toggle: a row with the words on the left and a sliding switch on the right. */
+.cropper-cutout {
+  display: flex; align-items: center; gap: 16px; width: 100%; max-width: 460px; padding: 12px 14px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fff; cursor: pointer;
+  transition: border-color .2s ease, background-color .2s ease;
+}
+.cropper-cutout:hover { border-color: rgba(200, 71, 79, .35); }
+.cropper-cutout.is-on { border-color: rgba(200, 71, 79, .45); background: #fdf4f3; }
+.cropper-cutout-text { display: grid; gap: 3px; flex: 1; min-width: 0; text-align: left; }
+.cropper-cutout-text strong { font-size: 14px; font-weight: 600; color: var(--ink, #2b2024); }
+.cropper-cutout-text small { font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+.cropper-cutout input {
+  appearance: none; -webkit-appearance: none; position: relative; flex: none; width: 44px; height: 26px; margin: 0;
+  border-radius: 999px; background: #d9cfcc; cursor: pointer; transition: background-color .2s ease;
+}
+.cropper-cutout input::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(43, 32, 36, .25); transition: transform .2s ease;
+}
+.cropper-cutout input:checked { background: var(--accent); }
+.cropper-cutout input:checked::after { transform: translateX(18px); }
+.cropper-cutout input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .cropper-cutout, .cropper-cutout input, .cropper-cutout input::after { transition: none; } }
 
 /* ---------- Dashboard ---------- */
 .dash { display: grid; gap: 14px; }

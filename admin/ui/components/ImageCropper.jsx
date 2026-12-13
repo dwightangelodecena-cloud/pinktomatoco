@@ -109,9 +109,12 @@ export default function ImageCropper({ file, defaultShape = 'original', offerCut
           <input type="range" min="1" max="4" step="0.01" value={zoom} onChange={(e) => setZoomKeepCentre(Number(e.target.value))} />
         </label>
         {offerCutout && (
-          <label className="admin-switch cropper-cutout">
-            <input type="checkbox" checked={cutout} onChange={(e) => setCutout(e.target.checked)} />
-            <span>Remove the background <small>(good for product or ingredient photos; turn off for scenes, or for a picture that already has no background)</small></span>
+          <label className={`cropper-cutout${cutout ? ' is-on' : ''}`}>
+            <span className="cropper-cutout-text">
+              <strong>Remove the background</strong>
+              <small>Good for product and ingredient photos. Turn off for scenes, or a picture that already has no background.</small>
+            </span>
+            <input type="checkbox" role="switch" checked={cutout} onChange={(e) => setCutout(e.target.checked)} />
           </label>
         )}
         <div className="admin-actions">
