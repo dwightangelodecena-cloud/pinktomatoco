@@ -196,7 +196,7 @@ async function api(request, env, path) {
     // The Content tab's preview: the live homepage with the unsaved edits in it.
     case 'POST /api/content/preview': {
       try {
-        return json({ html: await previewHtml(env, url.origin, body.draft || {}, body.featuredIds) });
+        return json({ html: await previewHtml(env, url.origin, body.draft || {}, body.featuredIds, String(body.view || 'home')) });
       } catch (err) {
         console.error(err);
         return json({ error: 'The store could not be reached for the preview. Please try again.' }, 502);

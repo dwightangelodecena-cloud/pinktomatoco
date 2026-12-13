@@ -138,10 +138,10 @@ export function widgetSettings(key, value, origin, featuredIds) {
   return {};
 }
 
-const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+export const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // Shipping & Returns: the words "Contact Us" link to the contact page, as on the React site.
-function shippingHtml(sections) {
+export function shippingHtml(sections) {
   return (sections || []).map((s) => {
     const paragraphs = String(s.body || '').split(/\n\s*\n/).filter((p) => p.trim())
       .map((p) => `<p>${escapeHtml(p.trim()).split('Contact Us').join('<a href="/contact-us/">Contact Us</a>')}</p>`).join('\n');

@@ -2,7 +2,7 @@
 // into the same content slots a saved widget would fill. The preview therefore always matches the store,
 // whatever the theme looks like. The admin shows it in a sandboxed frame (no access to the admin's
 // session); the store's product lookups go through /preview-graphql below.
-import { SLOTS, widgetSettings } from './content.js';
+import { SLOTS, escapeHtml, shippingHtml, widgetSettings } from './content.js';
 
 export const STORE_ORIGIN = 'https://pinktomatoco.com';
 
@@ -75,11 +75,26 @@ document.addEventListener('submit',function(e){e.preventDefault();},true);
 window.addEventListener('message',function(e){var d=e.data||{};if(d.ptScrollTo){var t=go(d.ptScrollTo,d.instant),sel=d.ptScrollTo,y0;[700,1600,3000].forEach(function(ms){setTimeout(function(){y0=window.scrollY;var el=document.querySelector(sel);if(el&&Math.abs(el.getBoundingClientRect().top-90)>40&&!window.__ptUserScrolled)go(sel,true);},ms);});if(t&&!d.instant){t.classList.remove('preview-flash');void t.offsetWidth;t.classList.add('preview-flash');}}if(typeof d.ptScrollY==='number')window.scrollTo(0,d.ptScrollY);});
 ['wheel','touchstart','keydown'].forEach(function(n){window.addEventListener(n,function(){window.__ptUserScrolled=true;},{passive:true});});
 var last=0;window.addEventListener('scroll',function(){var n=Date.now();if(n-last<120)return;last=n;parent.postMessage({ptPreviewScroll:window.scrollY},'*');},{passive:true});
-})();</script><style>.preview-flash{animation:pt-preview-flash 1.4s ease}@keyframes pt-preview-flash{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 4px rgba(200,71,79,.55)}}</style>`;
+})();</script><style>/* reCAPTCHA only works on the store's own address, so it's hidden in the preview. */.g-recaptcha,iframe[src*="recaptcha"]{visibility:hidden!important}.preview-flash{animation:pt-preview-flash 1.4s ease}@keyframes pt-preview-flash{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 4px rgba(200,71,79,.55)}}</style>`;
 
-// draft: the Content tab's unsaved copy (announcement, home, footer, promos); featuredIds: the saved picks.
-export async function previewHtml(env, origin, draft, featuredIds) {
-  const res = await fetch(`${STORE_ORIGIN}/`, { headers: { Accept: 'text/html', 'User-Agent': 'Mozilla/5.0 (Pink Tomato admin preview)' } });
+// Which store page each Content tab view shows.
+const PAGE_PATHS = { home: '/', footer: '/', shipping: '/shipping-returns/', contact: '/contact-us/', blog: '/blog/' };
+
+// Shipping, Contact and Blog are BigCommerce pages (not content slots), so their unsaved title and text
+// are put in by a small script once the page has loaded.
+function pageScript(view, draft) {
+  let change = null;
+  if (view === 'shipping' && draft.shipping) change = { title: String(draft.shipping.title || ''), body: shippingHtml(draft.shipping.sections), bodySel: '.pt-page-body' };
+  if (view === 'contact' && draft.contact) change = { title: String(draft.contact.title || ''), body: `<p>${escapeHtml(String(draft.contact.intro || ''))}</p>`, bodySel: '.contact-intro' };
+  if (view === 'blog' && draft.blog) change = { title: String(draft.blog.title || '') };
+  if (!change) return '';
+  const data = JSON.stringify(change).replace(/</g, '\\u003c');
+  return `<script>document.addEventListener('DOMContentLoaded',function(){var c=${data};var h=document.querySelector('.page-heading, .contact-title');if(h&&c.title)h.textContent=c.title;if(c.bodySel){var b=document.querySelector(c.bodySel);if(b)b.innerHTML=c.body;}});</script>`;
+}
+
+// draft: the Content tab's unsaved copy (announcement, home, footer, promos, pages); featuredIds: the saved picks.
+export async function previewHtml(env, origin, draft, featuredIds, view = 'home') {
+  const res = await fetch(`${STORE_ORIGIN}${PAGE_PATHS[view] || '/'}`, { headers: { Accept: 'text/html', 'User-Agent': 'Mozilla/5.0 (Pink Tomato admin preview)' } });
   if (!res.ok) throw new Error(`store ${res.status}`);
   let html = await res.text();
 
@@ -95,7 +110,7 @@ export async function previewHtml(env, origin, draft, featuredIds) {
     }
   }
 
-  const head = `<base href="${STORE_ORIGIN}/">${bootScript(`${origin}/preview-graphql`)}`;
+  const head = `<base href="${STORE_ORIGIN}/">${bootScript(`${origin}/preview-graphql`)}${pageScript(view, draft || {})}`;
   return html.replace(/<head([^>]*)>/i, (m) => m + head);
 }
 
