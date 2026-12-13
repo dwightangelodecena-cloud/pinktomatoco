@@ -72,6 +72,8 @@ const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 // Content tab: saved wording and photos for each section (missing sections use the built-in wording).
 export const getContent = () => api('/api/content');
 export const saveContent = (pages) => api('/api/content', { pages });
+// The live homepage with these unsaved edits in it, as HTML for the preview frame.
+export const getContentPreview = (draft, featuredIds) => api('/api/content/preview', { draft, featuredIds }).then((r) => r.html);
 
 // Returns a web address for the photo. Product photos are copied by BigCommerce, so they're kept
 // for a week; Content tab photos are shown on the store from this address, so they're kept (keep).

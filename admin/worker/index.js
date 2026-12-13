@@ -11,6 +11,7 @@ import { checkPin, pinStatus, resetPin, sendPinReset, setPin } from './pin.js';
 import { saveUpload, serveUpload } from './media.js';
 import { getContent, saveContent } from './content.js';
 import { verifyRoute } from './verify.js';
+import { previewGraphql, previewHtml } from './preview.js';
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status,
@@ -192,6 +193,15 @@ async function api(request, env, path) {
       if (!Array.isArray(body.pages) || body.pages.length === 0) return json({ error: 'Nothing to save.' }, 400);
       return json(await saveContent(bc, env, url.origin, body.pages));
     }
+    // The Content tab's preview: the live homepage with the unsaved edits in it.
+    case 'POST /api/content/preview': {
+      try {
+        return json({ html: await previewHtml(env, url.origin, body.draft || {}, body.featuredIds) });
+      } catch (err) {
+        console.error(err);
+        return json({ error: 'The store could not be reached for the preview. Please try again.' }, 502);
+      }
+    }
     case 'GET /api/customers': return json(await listCustomers(bc, adminIds(env)));
     case 'POST /api/customers': {
       // Deleting needs the admin's security code (Profile tab).
@@ -230,6 +240,7 @@ export default {
       if (pathname === '/dev-login') return await devLogin(request, env);
       if (pathname === '/shop-login' || pathname === '/shop-login/config') return await shopLogin(request, env);
       if (pathname.startsWith('/verify/')) return await verifyRoute(request, env, pathname, async () => client(env, await storeToken(env)));
+      if (pathname === '/preview-graphql') return await previewGraphql(request);
       if (pathname.startsWith('/media/')) return await serveUpload(env, pathname.slice(7));
       if (pathname.startsWith('/api/')) return await api(request, env, pathname);
       return env.ASSETS.fetch(request);

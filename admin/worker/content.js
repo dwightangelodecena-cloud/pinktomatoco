@@ -10,14 +10,10 @@ const svg = (name, size) => `<svg class="pt-i" width="${size}" height="${size}" 
 const HIDDEN = '<span class="pt-widget-hidden" hidden></span>';
 
 // Each slot: its region in the theme and the Handlebars template BigCommerce renders.
-const SLOTS = {
+export const SLOTS = {
   announcement: {
     region: 'pt_announcement--global',
     template: `{{#if show}}<div class="announcement-bar"><p class="sr-only">{{summary}}</p><div class="marquee-viewport" aria-hidden="true"><div class="marquee">{{#each tracks}}<div class="marquee-track">{{#each items}}<span class="marquee-item"><span class="marquee-chip"><svg class="pt-i" width="14" height="14" aria-hidden="true"><use href="#pt-{{icon}}"></use></svg></span>{{text}}<span class="marquee-sep">${svg('flame', 12)}</span></span>{{/each}}</div>{{/each}}</div></div></div>{{else}}${HIDDEN}{{/if}}`,
-  },
-  hero: {
-    region: 'pt_home_hero',
-    template: `<section class="mosaic container"><div class="mosaic-item mosaic-item-0" style="--i: 0"><div class="mosaic-item-bg" style="background-image: url('{{image0}}')"></div><div class="mosaic-overlay"><p class="hero-eyebrow">{{eyebrow}}</p><h1 class="hero-title">{{title}}</h1><a href="/shop-all/" class="button button-light">{{button}} ${svg('arrow-right', 16)}</a></div></div><div class="mosaic-item mosaic-item-1" style="--i: 1"><div class="mosaic-item-bg" style="background-image: url('{{image1}}')"></div></div><div class="mosaic-item mosaic-item-2" style="--i: 2"><div class="mosaic-item-bg" style="background-image: url('{{image2}}')"></div></div><div class="mosaic-item mosaic-item-3" style="--i: 3"><div class="mosaic-item-bg" style="background-image: url('{{image3}}')"></div></div></section>`,
   },
   // The homepage hero (templates/components/pinktomato/home-showcase.html) reads this marker.
   showcase: {
@@ -26,41 +22,13 @@ const SLOTS = {
   },
   values: {
     region: 'pt_home_values',
-    template: `{{#if show}}<section class="value-props container" aria-label="Why Pink Tomato"><ul class="value-props-list">{{#each items}}<li class="reveal value-prop" data-pt-reveal="{{delay}}"><span class="value-prop-icon"><svg class="pt-i" width="24" height="24" aria-hidden="true"><use href="#pt-{{icon}}"></use></svg></span><div><h3>{{title}}</h3><p>{{text}}</p></div></li>{{/each}}</ul></section>{{else}}${HIDDEN}{{/if}}`,
+    template: `{{#if show}}<section class="value-props container" aria-label="What makes our products special" data-pt-light><ul class="value-props-list">{{#each items}}<li class="reveal value-prop" data-pt-reveal="{{delay}}"><span class="value-prop-icon"><svg class="pt-i" width="24" height="24" aria-hidden="true"><use href="#pt-{{icon}}"></use></svg></span><div><h3>{{title}}</h3><p>{{text}}</p></div></li>{{/each}}</ul></section>{{else}}${HIDDEN}{{/if}}`,
   },
   products: {
     region: 'pt_home_products',
-    template: `<div class="reveal section-head" data-pt-reveal="0"><div><p class="eyebrow">{{eyebrow}}</p><h2 class="section-title">{{title}}</h2></div><a href="/shop-all/" class="text-link">View all products ${svg('arrow-right', 16)}</a></div><span data-pt-featured="{{ids}}" hidden></span>`,
-  },
-  mood: {
-    region: 'pt_home_mood',
-    template: `{{#if show}}<p class="eyebrow">{{eyebrow}}</p><h2 class="section-title">{{title}}</h2>{{else}}<span data-pt-hide-mood hidden></span>{{/if}}`,
-  },
-  process: {
-    region: 'pt_home_process',
-    template: `{{#if show}}<section class="process container"><div class="reveal process-head" data-pt-reveal="0"><p class="eyebrow">{{eyebrow}}</p><h2 class="section-title">{{title}}</h2></div><ol class="process-steps" data-pt-process><span class="process-line" aria-hidden="true"></span>{{#each steps}}<li class="process-step" style="--d: {{delay}}ms"><span class="process-icon"><svg class="pt-i" width="24" height="24" aria-hidden="true"><use href="#pt-{{icon}}"></use></svg><span class="process-num">{{num}}</span></span><h3>{{title}}</h3><p>{{text}}</p></li>{{/each}}</ol></section>{{else}}${HIDDEN}{{/if}}`,
-  },
-  journal: {
-    region: 'pt_home_journal',
-    template: `{{#if show}}<section class="latest-blog-posts container"><div class="reveal blog-card" data-pt-reveal="0"><p class="eyebrow">{{eyebrow}}</p><h2 class="section-title">{{title}}</h2><p class="blog-empty">{{text}}</p><a href="/shop-all/" class="button button-primary">{{button}} ${svg('arrow-right', 16)}</a></div></section>{{else}}${HIDDEN}{{/if}}`,
-  },
-  // The four sections below match templates/components/pinktomato/home-{story,wicks,care,faq}.html.
-  // The story band (templates/components/pinktomato/home-story.html) reads this marker.
-  story: {
-    region: 'pt_home_story',
-    template: '<span data-pt-story-copy data-show="{{#if show}}1{{else}}0{{/if}}" data-eyebrow="{{eyebrow}}" data-title="{{title}}" data-text="{{text}}" data-button="{{button}}" hidden></span>',
-  },
-  wicks: {
-    region: 'pt_home_wicks',
-    template: `{{#if show}}<section class="wick-guide container"><div class="reveal wick-head" data-pt-reveal="0"><p class="eyebrow">{{eyebrow}}</p><h2 class="section-title">{{title}}</h2></div><div class="wick-cards"><article class="reveal wick-card wick-card--wood" data-pt-reveal="0"><span class="wick-visual" aria-hidden="true"><span class="wick-flame wick-flame--wide"></span><span class="wick-stick wick-stick--wood"></span><span class="wick-crackle"><i></i><i></i><i></i></span></span><h3>{{wood.title}}</h3><p>{{wood.text}}</p><ul class="wick-points">{{#each wood.points}}<li><svg class="pt-i" width="16" height="16" aria-hidden="true"><use href="#pt-check"></use></svg>{{this}}</li>{{/each}}</ul></article><article class="reveal wick-card wick-card--cotton" data-pt-reveal="120"><span class="wick-visual" aria-hidden="true"><span class="wick-flame"></span><span class="wick-stick"></span></span><h3>{{cotton.title}}</h3><p>{{cotton.text}}</p><ul class="wick-points">{{#each cotton.points}}<li><svg class="pt-i" width="16" height="16" aria-hidden="true"><use href="#pt-check"></use></svg>{{this}}</li>{{/each}}</ul></article></div></section>{{else}}${HIDDEN}{{/if}}`,
-  },
-  care: {
-    region: 'pt_home_care',
-    template: `{{#if show}}<section class="care-tips container"><div class="care-panel"><div class="reveal care-head" data-pt-reveal="0"><p class="eyebrow">{{eyebrow}}</p><h2 class="section-title">{{title}}</h2></div><ol class="care-list">{{#each tips}}<li class="reveal care-tip" data-pt-reveal="{{delay}}"><span class="care-num">{{num}}</span><span class="care-icon"><svg class="pt-i" width="22" height="22" aria-hidden="true"><use href="#pt-{{icon}}"></use></svg></span><h3>{{title}}</h3><p>{{text}}</p></li>{{/each}}</ol></div></section>{{else}}${HIDDEN}{{/if}}`,
-  },
-  faq: {
-    region: 'pt_home_faq',
-    template: `{{#if show}}<section class="home-faq container"><div class="reveal faq-head" data-pt-reveal="0"><p class="eyebrow">{{eyebrow}}</p><h2 class="section-title">{{title}}</h2><p class="faq-intro">{{intro}}</p><a href="/contact-us/" class="button button-primary">Contact us ${svg('arrow-right', 16)}</a></div><div class="faq-list">{{#each items}}<details class="reveal faq-item" data-pt-reveal="{{delay}}"><summary>{{q}}<span class="faq-toggle" aria-hidden="true"></span></summary><div class="faq-answer"><p>{{a}}</p></div></details>{{/each}}</div></section>{{else}}${HIDDEN}{{/if}}`,
+    // The heading's last word is in italics, like the theme's "Our most-loved <em>scents</em>".
+    // No marker without picks, so the homepage keeps its signature candles.
+    template: `<div class="reveal section-head" data-pt-reveal="0"><div><p class="eyebrow">{{eyebrow}}</p><h2 class="section-title">{{titleStart}} <em>{{titleEnd}}</em></h2></div><a href="/candles/" class="text-link">Shop all candles ${svg('arrow-right', 16)}</a></div>{{#if ids}}<span data-pt-featured="{{ids}}" hidden></span>{{/if}}`,
   },
   // Scent-note photos (Content → Products → Scent notes), by note name, for every page (templates/components/common/footer.html).
   // Promotions (Content > Promotions), for the homepage section and the product-page strip.
@@ -86,13 +54,13 @@ const SLOTS = {
   },
 };
 
-const ANNOUNCEMENT_ICONS = ['map-pin', 'leaf', 'shield'];
-const VALUE_ICONS = ['map-pin', 'leaf', 'shield', 'flame'];
-const PROCESS_ICONS = ['leaf', 'shield', 'flame', 'map-pin'];
-const CARE_ICONS = ['flame', 'check', 'clock', 'shield'];
+// The same icons, in the same order, as the theme's built-in announcement bar and quality facts.
+const ANNOUNCEMENT_ICONS = ['map-pin', 'leaf', 'flame', 'heart'];
+const VALUE_ICONS = ['leaf', 'flame', 'map-pin', 'hand-heart'];
 // The hero's candles: product, its cut-out photo, scent notes and ingredient pictures, as JSON for the theme.
 function heroSlides(slides, origin) {
-  const list = (Array.isArray(slides) ? slides : []).filter((s) => Number.isInteger(Number(s.id)) && Number(s.id) > 0).slice(0, 5).map((s) => ({
+  // Seven, like the theme's showcase.
+  const list = (Array.isArray(slides) ? slides : []).filter((s) => Number.isInteger(Number(s.id)) && Number(s.id) > 0).slice(0, 7).map((s) => ({
     id: Number(s.id),
     cutout: s.cutout ? imageUrl(s.cutout, origin) : '',
     notes: (s.notes || []).map((n) => text(n, 40)).filter(Boolean).slice(0, 8),
@@ -101,10 +69,6 @@ function heroSlides(slides, origin) {
   }));
   return JSON.stringify(list);
 }
-
-// "One point per line" in the editor becomes a short list.
-const lines = (value, max = 5) => String(value || '').split('\n').map((l) => text(l, 120)).filter(Boolean).slice(0, max);
-const wick = (c = {}) => ({ title: text(c.title, 60), text: text(c.text, 240), points: lines(c.points) });
 
 // Photos left at the React site's built-in paths are served by this Worker from its own files.
 const imageUrl = (src, origin) => {
@@ -115,9 +79,11 @@ const imageUrl = (src, origin) => {
 };
 
 const text = (value, max = 400) => String(value ?? '').trim().slice(0, max);
+// "Our most-loved scents" -> "Our most-loved" + "scents" (shown in italics).
+const splitTitle = (title) => { const words = title.split(/\s+/).filter(Boolean); return { titleStart: words.slice(0, -1).join(' '), titleEnd: words[words.length - 1] || '' }; };
 
 // The editor's sections, turned into each widget's settings.
-function widgetSettings(key, value, origin, featuredIds) {
+export function widgetSettings(key, value, origin, featuredIds) {
   if (key === 'announcement') {
     const items = (value.items || []).filter((m) => m.visible !== false && text(m.text)).slice(0, 6)
       .map((m, i) => ({ text: text(m.text, 120), icon: ANNOUNCEMENT_ICONS[i % ANNOUNCEMENT_ICONS.length] }));
@@ -129,14 +95,7 @@ function widgetSettings(key, value, origin, featuredIds) {
     return {
       showcase: { eyebrow: text(v.heroEyebrow, 60), tagline: text(v.heroTitle, 80), text: text(v.heroText, 220), button: text(v.heroButton, 40), slides: heroSlides(v.heroSlides, origin) },
       values: { show: v.showValueProps !== false, items: (v.valueProps || []).slice(0, 4).map((c, i) => ({ title: text(c.title, 80), text: text(c.text, 200), icon: VALUE_ICONS[i % 4], delay: i * 90 })) },
-      products: { eyebrow: text(v.productsEyebrow, 80), title: text(v.productsTitle, 120), ids: featuredIds },
-      mood: { show: v.showMood !== false, eyebrow: text(v.moodEyebrow, 80), title: text(v.moodTitle, 120) },
-      process: { show: v.showProcess !== false, eyebrow: text(v.processEyebrow, 80), title: text(v.processTitle, 120), steps: (v.processSteps || []).slice(0, 4).map((s, i) => ({ title: text(s.title, 80), text: text(s.text, 240), icon: PROCESS_ICONS[i % 4], num: i + 1, delay: 200 + i * 220 })) },
-      story: { show: v.showStory !== false, eyebrow: text(v.storyEyebrow, 80), title: text(v.storyTitle, 120), text: text(v.storyText, 400), button: text(v.storyButton, 40) },
-      wicks: { show: v.showWicks !== false, eyebrow: text(v.wicksEyebrow, 80), title: text(v.wicksTitle, 120), wood: wick(v.wicks?.[0]), cotton: wick(v.wicks?.[1]) },
-      care: { show: v.showCare !== false, eyebrow: text(v.careEyebrow, 80), title: text(v.careTitle, 120), tips: (v.careTips || []).slice(0, 4).map((t, i) => ({ title: text(t.title, 80), text: text(t.text, 240), icon: CARE_ICONS[i % 4], num: `0${i + 1}`, delay: i * 90 })) },
-      faq: { show: v.showFaq !== false, eyebrow: text(v.faqEyebrow, 80), title: text(v.faqTitle, 120), intro: text(v.faqIntro, 200), items: (v.faqItems || []).filter((f) => text(f.q)).slice(0, 10).map((f, i) => ({ q: text(f.q, 160), a: text(f.a, 600), delay: i * 60 })) },
-      journal: { show: v.showJournal !== false, eyebrow: text(v.journalEyebrow, 80), title: text(v.journalTitle, 120), text: text(v.journalText, 400), button: text(v.journalButton, 40) },
+      products: { eyebrow: text(v.productsEyebrow, 80), ...splitTitle(text(v.productsTitle, 120)), ids: featuredIds },
     };
   }
   if (key === 'promos') {
@@ -255,7 +214,7 @@ export async function saveContent(bc, env, origin, pages) {
       await savePage(bc, 'blog', { name: text(value.title, 100) || 'Blog' });
     } else if (key === 'featured') {
       // The featured list lives in the homepage's products slot, so that slot is saved again.
-      const home = next.home || { productsEyebrow: 'Just poured', productsTitle: 'New Products' };
+      const home = next.home || { productsEyebrow: 'Featured candles', productsTitle: 'Our most-loved scents' };
       await saveSlot(bc, env, 'products', widgetSettings('home', home, origin, featuredIds).products);
     } else if (['announcement', 'home', 'footer', 'notePhotos', 'promos'].includes(key)) {
       const settings = widgetSettings(key, value, origin, featuredIds);

@@ -761,3 +761,7 @@ a.admin-tile:hover { border-color: var(--accent); transform: translateY(-2px); }
 .promo-grid { align-items: start; }
 .promo-grid .form-field, .promo-item .form-field, .promo-tier-editor + .form-field { display: grid; align-content: start; gap: 6px; margin: 0; }
 .promo-item input.form-input, .promo-tier input.form-input { height: 46px; margin: 0; }
+
+/* Content preview: shown while the live store preview loads or updates. */
+.store-preview-status { position: absolute; z-index: 3; top: 12px; left: 50%; transform: translateX(-50%); margin: 0; padding: 6px 12px; font-size: 12.5px; color: var(--ink, #2b2024); background: rgba(255, 255, 255, .94); border: 1px solid var(--line); border-radius: 999px; box-shadow: 0 4px 14px rgba(43, 32, 36, .1); pointer-events: none; }
+.store-preview-status.is-error { color: #8a1f2b; background: #fdecee; }

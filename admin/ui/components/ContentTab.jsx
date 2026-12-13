@@ -4,7 +4,6 @@ import { STORE_URL, getAdminProducts, getContent, saveContent } from '../lib/adm
 import ContentPreview from './ContentPreview.jsx';
 import { ArrowRight, EyeIcon, EyeOffIcon, FileIcon, GridIcon, ImageIcon, LayersIcon, MegaphoneIcon, RefreshIcon, SaveIcon, TagIcon, UndoIcon } from '../Icons.jsx';
 import { Cards, Messages, PolicySections, PreviewFocus, Section, Text } from './ContentFields.jsx';
-import { PlusIcon, TrashIcon } from '../Icons.jsx';
 import HomepageProducts from './HomepageProducts.jsx';
 import HeroCandles from './HeroCandles.jsx';
 import ProductManager from './ProductManager.jsx';
@@ -15,7 +14,7 @@ import { Filter, Loading, Problem } from './shared.jsx';
 const CARDS = [
   { id: 'banners', label: 'Top of homepage', text: 'The message strip and the candle showcase (photos, scents, ingredients)', Icon: MegaphoneIcon },
   { id: 'promos', label: 'Promotions', text: 'Offers and discounts, shown on the homepage and on every product page', Icon: TagIcon },
-  { id: 'homepage', label: 'Homepage sections', text: 'Everything below the showcase: products, story, wick guide, care tips, questions', Icon: GridIcon },
+  { id: 'homepage', label: 'Homepage sections', text: 'Below the showcase: the four quality facts and the featured candles', Icon: GridIcon },
   { id: 'pages', label: 'Other pages', text: 'Shipping & Returns, Contact Us, Blog and the bottom of every page', Icon: FileIcon },
   { id: 'categories', label: 'Categories', text: 'The groups in the Shop menu, like Candles or Wax Melts', Icon: LayersIcon },
   { id: 'products', label: 'Products', text: 'Add or edit candles: names, photos, sizes, prices and stock', Icon: TagIcon },
@@ -30,7 +29,7 @@ const PAGES = [
   { value: 'footer', label: 'Footer', path: '/' },
 ];
 
-const HERO_FIELDS = ['heroEyebrow', 'heroTitle', 'heroText', 'heroButton', 'heroImages', 'heroSlides'];
+const HERO_FIELDS = ['heroEyebrow', 'heroTitle', 'heroText', 'heroButton', 'heroSlides'];
 const pick = (source, fields) => Object.fromEntries(fields.map((f) => [f, source[f]]));
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -41,108 +40,36 @@ function HeroBanners({ draft, edit }) {
       <Section collapsible Icon={MegaphoneIcon} title="Message strip" previewKey="top" intro="Short messages that scroll along the very top of every page.">
         <Messages items={draft.announcement.items} onChange={(items) => edit('announcement', { items })} />
       </Section>
-      <Section collapsible Icon={ImageIcon} title="Showcase wording" previewKey="hero" intro="The small label, tagline and short text around the candles.">
+      <Section collapsible Icon={ImageIcon} title="Showcase wording" previewKey="hero" intro="The small label, button, tagline and short text around the candles.">
         <Text label="Small label (top left)" value={home.heroEyebrow} onChange={(heroEyebrow) => edit('home', { heroEyebrow }, 'heroEyebrow')} />
         <Text label="Tagline (right side)" value={home.heroTitle} onChange={(heroTitle) => edit('home', { heroTitle }, 'heroTitle')} />
-        <Text label="Short text under the tagline" rows={2} value={home.heroText} onChange={(heroText) => edit('home', { heroText }, 'heroText')} />
-        <Text label="Link text (goes to Shop All)" value={home.heroButton} onChange={(heroButton) => edit('home', { heroButton }, 'heroButton')} />
+        <Text label="Short text under the tagline (shown when a candle has no description)" rows={2} value={home.heroText} onChange={(heroText) => edit('home', { heroText }, 'heroText')} />
+        <Text label="Button text (goes to Candles)" value={home.heroButton} onChange={(heroButton) => edit('home', { heroButton }, 'heroButton')} />
       </Section>
-      <Section collapsible defaultOpen Icon={ImageIcon} title="Showcase candles" previewKey="hero" intro="1 to 5 candles, in order. Upload a photo and its background is removed for you. Type scent notes (like Taro, Rose, Apple) and matching ingredients float around the candle.">
+      <Section collapsible defaultOpen Icon={ImageIcon} title="Showcase candles" previewKey="hero" intro="1 to 7 candles, in order. Upload a photo and its background is removed for you. Type scent notes (like Taro, Rose, Apple) and matching ingredients float around the candle.">
         <HeroCandles slides={home.heroSlides || []} onChange={(heroSlides) => edit('home', { heroSlides })} />
       </Section>
     </>
   );
 }
 
-// Questions and answers for the homepage FAQ.
-function FaqItems({ items, onChange }) {
-  const patch = (i, change) => onChange(items.map((f, n) => (n === i ? { ...f, ...change } : f)));
-  return (
-    <>
-      <div className="content-cards is-wide">
-        {items.map((f, i) => (
-          <fieldset key={i}>
-            <legend>Question {i + 1}</legend>
-            <Text label="Question" value={f.q} onChange={(q) => patch(i, { q })} />
-            <Text label="Answer" rows={3} value={f.a} onChange={(a) => patch(i, { a })} />
-            <button type="button" className="content-tool is-danger" onClick={() => onChange(items.filter((_, n) => n !== i))}><TrashIcon size={14} /> Delete question</button>
-          </fieldset>
-        ))}
-      </div>
-      {items.length < 10 && <button type="button" className="content-tool" onClick={() => onChange([...items, { q: '', a: '' }])}><PlusIcon size={14} /> Add question</button>}
-    </>
-  );
-}
-
-// The two wick cards: title, short text and a few points (one per line).
-function WickCards({ items, onChange }) {
-  const patch = (i, change) => onChange(items.map((c, n) => (n === i ? { ...c, ...change } : c)));
-  return (
-    <div className="content-cards">
-      {items.map((c, i) => (
-        <fieldset key={i}>
-          <legend>{i === 0 ? 'Left card (wooden wick look)' : 'Right card (cotton wick look)'}</legend>
-          <Text label="Title" value={c.title} onChange={(title) => patch(i, { title })} />
-          <Text label="Text" rows={2} value={c.text} onChange={(text) => patch(i, { text })} />
-          <Text label="Points" rows={3} value={c.points} onChange={(points) => patch(i, { points })} hint="One point per line, up to 5." />
-        </fieldset>
-      ))}
-    </div>
-  );
-}
-
+// Everything under the showcase that the admin can change. The other homepage sections (collections,
+// fragrance profiles, Beyond the Flame, purpose, our story, wholesale) are built into the theme.
 function Homepage({ draft, edit, onProductsSaved }) {
   const home = draft.home;
   const text = (name) => (value) => edit('home', { [name]: value }, name);
   const toggle = (name) => () => edit('home', { [name]: !home[name] });
   return (
     <>
-      <Section collapsible title="Featured products" previewKey="products" intro="Shown on the homepage with a New badge, in this order. Up to 8.">
-        <Text label="Small heading" value={home.productsEyebrow} onChange={text('productsEyebrow')} />
-        <Text label="Heading" value={home.productsTitle} onChange={text('productsTitle')} />
-        <HomepageProducts onSaved={onProductsSaved} />
-      </Section>
-      <Section collapsible title="Why Pink Tomato" previewKey="values" intro="The four short facts under the hero." shown={home.showValueProps} onToggle={toggle('showValueProps')}>
+      <Section collapsible title="Quality facts" previewKey="values" intro="The four short facts under the showcase." shown={home.showValueProps} onToggle={toggle('showValueProps')}>
         <Cards label="Fact" items={home.valueProps} onChange={(valueProps) => edit('home', { valueProps }, 'valueProps')} />
       </Section>
-      <Section collapsible title="Story band" previewKey="story" intro="The candle-lit panel with your story, under the featured products. The candles shown there come from your product photos." shown={home.showStory} onToggle={toggle('showStory')}>
-        <Text label="Small heading" value={home.storyEyebrow} onChange={text('storyEyebrow')} />
-        <Text label="Heading" value={home.storyTitle} onChange={text('storyTitle')} />
-        <Text label="Text" rows={3} value={home.storyText} onChange={text('storyText')} />
-        <Text label="Button text" value={home.storyButton} onChange={text('storyButton')} />
+      <Section collapsible title="Featured candles" previewKey="products" intro="The candles in the Featured section, in this order. Up to 8. With none chosen, the seven signature candles show.">
+        <Text label="Small heading" value={home.productsEyebrow} onChange={text('productsEyebrow')} />
+        <Text label="Heading" value={home.productsTitle} onChange={text('productsTitle')} hint="The last word is shown in italics." />
+        <HomepageProducts onSaved={onProductsSaved} />
       </Section>
-      <Section collapsible title="Cotton or wooden wick?" previewKey="wicks" intro="Two cards that explain the wick choices." shown={home.showWicks} onToggle={toggle('showWicks')}>
-        <Text label="Small heading" value={home.wicksEyebrow} onChange={text('wicksEyebrow')} />
-        <Text label="Heading" value={home.wicksTitle} onChange={text('wicksTitle')} />
-        <WickCards items={home.wicks} onChange={(wicks) => edit('home', { wicks }, 'wicks')} />
-      </Section>
-      <Section collapsible title="Mood finder" previewKey="mood" intro="Built from candles whose description has Mood and Scent Notes lines." shown={home.showMood} onToggle={toggle('showMood')}>
-        <Text label="Small heading" value={home.moodEyebrow} onChange={text('moodEyebrow')} />
-        <Text label="Heading" value={home.moodTitle} onChange={text('moodTitle')} />
-      </Section>
-      <Section collapsible title="How it's made" previewKey="process" shown={home.showProcess} onToggle={toggle('showProcess')}>
-        <Text label="Small heading" value={home.processEyebrow} onChange={text('processEyebrow')} />
-        <Text label="Heading" value={home.processTitle} onChange={text('processTitle')} />
-        <Cards label="Step" items={home.processSteps} onChange={(processSteps) => edit('home', { processSteps }, 'processSteps')} />
-      </Section>
-      <Section collapsible title="Candle care" previewKey="care" intro="Four tips for a better, longer burn." shown={home.showCare} onToggle={toggle('showCare')}>
-        <Text label="Small heading" value={home.careEyebrow} onChange={text('careEyebrow')} />
-        <Text label="Heading" value={home.careTitle} onChange={text('careTitle')} />
-        <Cards label="Tip" items={home.careTips} onChange={(careTips) => edit('home', { careTips }, 'careTips')} />
-      </Section>
-      <Section collapsible title="Questions (FAQ)" previewKey="faq" intro="Questions shoppers can open and close. Up to 10." shown={home.showFaq} onToggle={toggle('showFaq')}>
-        <Text label="Small heading" value={home.faqEyebrow} onChange={text('faqEyebrow')} />
-        <Text label="Heading" value={home.faqTitle} onChange={text('faqTitle')} />
-        <Text label="Text under the heading" value={home.faqIntro} onChange={text('faqIntro')} />
-        <FaqItems items={home.faqItems} onChange={(faqItems) => edit('home', { faqItems }, 'faqItems')} />
-      </Section>
-      <p className="content-hint">"Shop by category" and "Kind words" fill in by themselves: categories from Content → Categories (shown once there are two), and reviews from real customer reviews (shown once there are any).</p>
-      <Section collapsible title="Journal" previewKey="journal" shown={home.showJournal} onToggle={toggle('showJournal')}>
-        <Text label="Small heading" value={home.journalEyebrow} onChange={text('journalEyebrow')} />
-        <Text label="Heading" value={home.journalTitle} onChange={text('journalTitle')} />
-        <Text label="Text" rows={3} value={home.journalText} onChange={text('journalText')} />
-        <Text label="Button text" value={home.journalButton} onChange={text('journalButton')} />
-      </Section>
+      <p className="content-hint">The other homepage sections (signature collections, fragrance profiles, Beyond the Flame, Handcrafted with purpose, Our story, Wholesale) are part of the store's design. Reviews appear by themselves once there are approved reviews, and Offers come from Promotions.</p>
     </>
   );
 }

@@ -1,35 +1,94 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  ArrowRight, CartIcon, CheckIcon, ClockIcon, FlameIcon, HeartIcon, LeafIcon, MapPinIcon, MenuIcon, MonitorIcon, PaymentIcons,
-  PhoneIcon, SearchIcon, ShieldCheckIcon, UserIcon,
+  CartIcon, FlameIcon, LeafIcon, MapPinIcon, MenuIcon, MonitorIcon, PaymentIcons, PhoneIcon, SearchIcon, ShieldCheckIcon, UserIcon,
 } from '../Icons.jsx';
-import { priceRange } from '../lib/pricing.js';
-import { scentProfile } from '../lib/productText.js';
-import HeroPreview from './HeroPreview.jsx';
-// The store's own promo builder, so the preview matches the website exactly.
-import { promoSectionHtml } from '../../../theme/assets/js/theme/global/pinktomato-promos.js';
+import { getContentPreview } from '../lib/adminApi.js';
 import '../promos.css';
 
 const WIDTHS = { computer: 1280, phone: 390 };
-const ANNOUNCEMENT_ICONS = [MapPinIcon, LeafIcon, ShieldCheckIcon];
-const VALUE_ICONS = [MapPinIcon, LeafIcon, ShieldCheckIcon, FlameIcon];
-const PROCESS_ICONS = [LeafIcon, ShieldCheckIcon, FlameIcon, MapPinIcon];
-const CARE_ICONS = [FlameIcon, CheckIcon, ClockIcon, ShieldCheckIcon];
-const pointsOf = (text) => String(text || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean).slice(0, 5);
+const ANNOUNCEMENT_ICONS = [MapPinIcon, LeafIcon, FlameIcon, ShieldCheckIcon];
 
-function WickCard({ card, wood }) {
+// Where each editor section is on the live homepage, so the preview can scroll to it.
+const LIVE_TARGETS = {
+  top: '.announcement-bar', hero: '.showcase', values: '.value-props', products: '#featured-candles',
+  promos: '[data-pt-promos-home]', footer: '.main-footer',
+};
+
+// The homepage preview: the real store homepage with the unsaved edits in it (built by the Worker), so it
+// always matches the live site. Each update loads in a second, hidden frame and swaps in once it has
+// drawn, at the same scroll position, so the preview doesn't flash while typing.
+function LiveFrame({ width, height, scale, draft, featuredIds, focus, view }) {
+  const [frames, setFrames] = useState([]); // [{ id, html, ready }]
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(true);
+  const refs = useRef({});
+  const scrollY = useRef(0);
+  const shown = useRef(null);
+  const latestFocus = useRef(focus);
+  latestFocus.current = focus;
+
+  const edits = JSON.stringify({ announcement: draft.announcement, home: draft.home, footer: draft.footer, promos: draft.promos });
+  const first = frames.length === 0;
+  useEffect(() => {
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      setBusy(true);
+      getContentPreview(JSON.parse(edits), featuredIds)
+        .then((html) => { if (!cancelled) { setError(''); setFrames((list) => [...list.filter((f) => f.ready), { id: Date.now(), html, ready: false }]); } })
+        .catch((err) => { if (!cancelled) { setError(err.message); setBusy(false); } });
+    }, first ? 0 : 700);
+    return () => { cancelled = true; clearTimeout(timer); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [edits, featuredIds]);
+
+  // The preview reports its scroll position, so the next update opens at the same place.
+  useEffect(() => {
+    const onMessage = (e) => {
+      if (shown.current && e.source === refs.current[shown.current]?.contentWindow && typeof e.data?.ptPreviewScroll === 'number') scrollY.current = e.data.ptPreviewScroll;
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, []);
+
+  const post = (id, message) => refs.current[id]?.contentWindow?.postMessage(message, '*');
+
+  const onLoad = (id) => {
+    const target = view === 'footer' ? LIVE_TARGETS.footer : null;
+    const place = (instant = true) => (target ? post(id, { ptScrollTo: target, instant }) : post(id, { ptScrollY: scrollY.current }));
+    place();
+    // Sections fill in as products load, so the position is set again while the page settles.
+    setTimeout(() => {
+      place();
+      // A newer update may have replaced this one while it loaded.
+      if (!refs.current[id]?.isConnected) return;
+      shown.current = id;
+      setFrames((list) => list.filter((f) => f.id >= id).map((f) => (f.id === id ? { ...f, ready: true } : f)));
+      setBusy(false);
+    }, 250);
+    [900, 2000].forEach((ms) => setTimeout(() => { if (shown.current === id && !latestFocus.current?.key) place(); }, ms));
+  };
+
+  useEffect(() => {
+    const selector = LIVE_TARGETS[focus?.key];
+    if (selector && shown.current) post(shown.current, { ptScrollTo: selector });
+  }, [focus]);
+
   return (
-    <article className={`reveal is-visible wick-card wick-card--${wood ? 'wood' : 'cotton'}`}>
-      <span className="wick-visual" aria-hidden="true">
-        <span className={`wick-flame ${wood ? 'wick-flame--wide' : ''}`} />
-        <span className={`wick-stick ${wood ? 'wick-stick--wood' : ''}`} />
-        {wood && <span className="wick-crackle"><i /><i /><i /></span>}
-      </span>
-      <h3>{card.title}</h3>
-      <p>{card.text}</p>
-      <ul className="wick-points">{pointsOf(card.points).map((pt, i) => <li key={i}><CheckIcon size={16} />{pt}</li>)}</ul>
-    </article>
+    <>
+      {frames.map((f) => (
+        <iframe
+          key={f.id}
+          ref={(el) => { refs.current[f.id] = el; }}
+          title="Store preview"
+          sandbox="allow-scripts"
+          srcDoc={f.html}
+          onLoad={() => onLoad(f.id)}
+          style={{ width, height: height / scale || '100%', transform: `translateX(-50%) scale(${scale})`, opacity: f.ready ? 1 : 0, zIndex: f.ready ? 1 : 2 }}
+        />
+      ))}
+      {(busy || error) && <p className={`store-preview-status${error ? ' is-error' : ''}`} role="status">{error || (first ? 'Loading your store…' : 'Updating…')}</p>}
+    </>
   );
 }
 
@@ -157,175 +216,6 @@ function Footer({ draft }) {
   );
 }
 
-function ProductCard({ p }) {
-  return (
-    <article className="reveal is-visible product-item">
-      <div className="product-item-thumbnail">
-        <span className="product-item-image"><img src={p.images?.[0]} alt="" /></span>
-        <span className="product-badge">New</span>
-        <span className="card-wishlist"><HeartIcon /></span>
-      </div>
-      <div className="product-item-details">
-        <h3 className="product-item-title"><span>{p.name}</span></h3>
-        <div className="product-item-price">{priceRange({ ...p, variants: p.product_variants })}</div>
-        <span className="product-item-action">Pick Options <ArrowRight /></span>
-      </div>
-    </article>
-  );
-}
-
-function Home({ draft, products, featuredIds }) {
-  const h = draft.home;
-  const visible = (products || []).filter((p) => p.is_visible);
-  const chosen = featuredIds?.length ? featuredIds.map((id) => visible.find((p) => p.id === id)).filter(Boolean) : visible.slice(0, 8);
-  const heroList = (h.heroSlides || []).map((s) => ({ s, p: (products || []).find((x) => x.id === s.id) })).filter((x) => x.p);
-  const moods = useMemo(() => visible.map((p) => ({ p, profile: scentProfile(p) })).filter((x) => x.profile), [visible]);
-  const first = moods[0];
-
-  return (
-    <>
-      {/* The candle showcase hero: click a thumbnail to switch candles, like on the store. */}
-      <HeroPreview draft={draft} slides={heroList} fallback={chosen.slice(0, 5)} />
-
-      {h.showValueProps && (
-        <section className="value-props container" data-preview="values">
-          <ul className="value-props-list">
-            {h.valueProps.map((v, i) => {
-              const Icon = VALUE_ICONS[i % 4];
-              return <li key={i} className="reveal is-visible value-prop"><span className="value-prop-icon"><Icon size={24} /></span><div><h3>{v.title}</h3><p>{v.text}</p></div></li>;
-            })}
-          </ul>
-        </section>
-      )}
-
-      {/* Offers (Content > Promotions); an empty, highlighted box while every offer is switched off. */}
-      {(() => {
-        const html = promoSectionHtml(draft.promos);
-        return html
-          ? <section className="promo-section container is-preview" data-preview="promos" dangerouslySetInnerHTML={{ __html: html.replace(/class="([^"]*reveal[^"]*)"/g, 'class="$1 is-visible"') }} />
-          : <section className="promo-section container promo-preview-empty" data-preview="promos"><p>All offers are switched off, so this section is hidden on the website.</p></section>;
-      })()}
-
-      <section className="products-home container" data-preview="products">
-        <div className="reveal is-visible section-head">
-          <div><p className="eyebrow">{h.productsEyebrow}</p><h2 className="section-title">{h.productsTitle}</h2></div>
-          <span className="text-link">View all products <ArrowRight /></span>
-        </div>
-        <div className="product-grid">{chosen.map((p) => <ProductCard key={p.id} p={p} />)}</div>
-      </section>
-
-      {h.showStory && (
-        <section className="story-band container" data-preview="story">
-          <div className="story-inner reveal is-visible">
-            <span className="story-glow" aria-hidden="true" />
-            <div className="story-copy">
-              <p className="eyebrow">{h.storyEyebrow}</p>
-              <h2 className="story-title">{h.storyTitle}</h2>
-              <p className="story-text">{h.storyText}</p>
-              <span className="button button-light">{h.storyButton} <ArrowRight /></span>
-            </div>
-            <div className="story-visual" aria-hidden="true">
-              {/* The same three cut-out candles as the store's story band. */}
-              <span className="story-shelf" />
-              <img className="story-candle story-candle--left" src="/cutouts/113.webp" alt="" />
-              <img className="story-candle story-candle--right" src="/cutouts/115.webp" alt="" />
-              <img className="story-candle story-candle--center" src="/cutouts/128.webp" alt="" />
-            </div>
-          </div>
-        </section>
-      )}
-
-      {h.showWicks && (
-        <section className="wick-guide container" data-preview="wicks">
-          <div className="reveal is-visible wick-head"><p className="eyebrow">{h.wicksEyebrow}</p><h2 className="section-title">{h.wicksTitle}</h2></div>
-          <div className="wick-cards">
-            <WickCard card={h.wicks[0] || {}} wood />
-            <WickCard card={h.wicks[1] || {}} />
-          </div>
-        </section>
-      )}
-
-      {h.showMood && first && (
-        <section className="mood-finder container" data-preview="mood">
-          <div className="mood-inner">
-            <div className="reveal is-visible mood-head">
-              <p className="eyebrow">{h.moodEyebrow}</p>
-              <h2 className="section-title">{h.moodTitle}</h2>
-              <div className="mood-chips">
-                {moods.map((m, i) => <span key={m.p.id} className={`mood-chip ${i === 0 ? 'is-active' : ''}`}>{m.profile.moods[0]}</span>)}
-              </div>
-            </div>
-            <div className="mood-stage">
-              <span className="mood-image"><img src={first.p.images?.[0]} alt="" /></span>
-              <div className="mood-copy">
-                <h3 className="mood-name">{first.p.name}</h3>
-                <p className="mood-intro">{first.profile.intro}</p>
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {h.showProcess && (
-        <section className="process container" data-preview="process">
-          <div className="reveal is-visible process-head"><p className="eyebrow">{h.processEyebrow}</p><h2 className="section-title">{h.processTitle}</h2></div>
-          <ol className="process-steps is-in">
-            <span className="process-line" aria-hidden="true" />
-            {h.processSteps.map((s, i) => {
-              const Icon = PROCESS_ICONS[i % 4];
-              return <li key={i} className="process-step"><span className="process-icon"><Icon size={24} /><span className="process-num">{i + 1}</span></span><h3>{s.title}</h3><p>{s.text}</p></li>;
-            })}
-          </ol>
-        </section>
-      )}
-
-      {h.showCare && (
-        <section className="care-tips container" data-preview="care">
-          <div className="care-panel">
-            <div className="reveal is-visible care-head"><p className="eyebrow">{h.careEyebrow}</p><h2 className="section-title">{h.careTitle}</h2></div>
-            <ol className="care-list">
-              {h.careTips.map((t, i) => {
-                const Icon = CARE_ICONS[i % 4];
-                return <li key={i} className="reveal is-visible care-tip"><span className="care-num">0{i + 1}</span><span className="care-icon"><Icon size={22} /></span><h3>{t.title}</h3><p>{t.text}</p></li>;
-              })}
-            </ol>
-          </div>
-        </section>
-      )}
-
-      {h.showFaq && (
-        <section className="home-faq container" data-preview="faq">
-          <div className="reveal is-visible faq-head">
-            <p className="eyebrow">{h.faqEyebrow}</p>
-            <h2 className="section-title">{h.faqTitle}</h2>
-            <p className="faq-intro">{h.faqIntro}</p>
-            <span className="button button-primary">Contact us <ArrowRight /></span>
-          </div>
-          <div className="faq-list">
-            {h.faqItems.filter((f) => f.q.trim()).map((f, i) => (
-              <details key={i} className="reveal is-visible faq-item" open={i === 0}>
-                <summary>{f.q}<span className="faq-toggle" aria-hidden="true" /></summary>
-                <div className="faq-answer"><p>{f.a}</p></div>
-              </details>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {h.showJournal && (
-        <section className="latest-blog-posts container" data-preview="journal">
-          <div className="reveal is-visible blog-card">
-            <p className="eyebrow">{h.journalEyebrow}</p>
-            <h2 className="section-title">{h.journalTitle}</h2>
-            <p className="blog-empty">{h.journalText}</p>
-            <span className="button button-primary">{h.journalButton} <ArrowRight /></span>
-          </div>
-        </section>
-      )}
-    </>
-  );
-}
-
 function Page({ draft, page }) {
   if (page === 'shipping') {
     return (
@@ -388,15 +278,17 @@ export default function ContentPreview({ title, draft, view, products, featuredI
         </div>
       </header>
       <div className="store-preview-stage" ref={stage}>
-        <Frame key={device} width={width} height={box.height} scale={scale} focus={focus}>
-          <div className="site-frame">
-            <Header draft={draft} />
-            <main className="main-content">
-              {view === 'home' || view === 'footer' ? <Home draft={draft} products={products} featuredIds={featuredIds} /> : <Page draft={draft} page={view} />}
-            </main>
-            <Footer draft={draft} />
-          </div>
-        </Frame>
+        {view === 'home' || view === 'footer' ? (
+          <LiveFrame key={device} width={width} height={box.height} scale={scale} draft={draft} featuredIds={featuredIds} focus={focus} view={view} />
+        ) : (
+          <Frame key={device} width={width} height={box.height} scale={scale} focus={focus}>
+            <div className="site-frame">
+              <Header draft={draft} />
+              <main className="main-content"><Page draft={draft} page={view} /></main>
+              <Footer draft={draft} />
+            </div>
+          </Frame>
+        )}
       </div>
     </section>
   );

@@ -6,8 +6,9 @@ import { useCropper } from './ImageCropper.jsx';
 import { artFor, noteKind } from '../../../theme/assets/js/theme/global/pinktomato-notes.js';
 import CUTOUTS, { LABEL_NOTES } from '../../../theme/assets/js/theme/global/pinktomato-cutouts.js';
 import { ChevronDown, ImageIcon, PlusIcon, TrashIcon } from '../Icons.jsx';
+import { SIGNATURE_CANDLES } from '../lib/siteContent.js';
 
-const MAX = 5;
+const MAX = 7;
 // Warm shades that suit the site, plus "Automatic" (the site picks).
 const SWATCHES = [
   ['Automatic', ''], ['Amber', '#e89650'], ['Tomato rose', '#c8474f'], ['Caramel', '#d6966e'], ['Honey', '#ecba78'],
@@ -153,14 +154,17 @@ export default function HeroCandles({ slides, onChange }) {
   if (!products) return <p className="content-hint">Loading candles…</p>;
 
   const visible = products.filter((p) => p.is_visible);
-  const startList = () => onChange(visible.slice(0, MAX).map((p) => ({ id: p.id, cutout: '', notes: LABEL_NOTES[p.id] || [], images: [] })));
+  // Starts from the signature candles the homepage shows by default (those still on the store), else the newest.
+  const signature = SIGNATURE_CANDLES.filter((id) => visible.some((p) => p.id === id));
+  const startIds = signature.length ? signature : visible.slice(0, MAX).map((p) => p.id);
+  const startList = () => onChange(startIds.slice(0, MAX).map((id) => ({ id, cutout: '', notes: LABEL_NOTES[id] || [], images: [] })));
   const move = (from, to) => { const next = [...slides]; next.splice(to, 0, next.splice(from, 1)[0]); onChange(next); };
 
   if (!slides.length) {
     return (
       <div className="hero-candles-empty">
-        <p>The hero shows your newest five candles. Choose your own to set their photos, scent notes and ingredients.</p>
-        <button type="button" className="button button-primary button-small" onClick={startList}>Choose the hero candles</button>
+        <p>The hero shows your seven signature candles: Sampaguita, Taro Milk Tea, If By Sea, Coffee Latte, Earl Grey, Sunny Mornings and Sweet Smoke. Change them here, or set their photos, scent notes and ingredients.</p>
+        <button type="button" className="button button-primary button-small" onClick={startList}>Change the hero candles</button>
       </div>
     );
   }
@@ -183,10 +187,10 @@ export default function HeroCandles({ slides, onChange }) {
       <div className="hero-candles-foot">
         <span className="content-count"><span />{slides.length} of {MAX} candles (at least 1)</span>
         <button type="button" className="content-tool" disabled={slides.length >= MAX} onClick={() => onChange([...slides, { id: 0, cutout: '', notes: [], images: [] }])}>
-          <PlusIcon size={14} /> {slides.length >= MAX ? 'Five is the most' : 'Add a candle'}
+          <PlusIcon size={14} /> {slides.length >= MAX ? 'Seven is the most' : 'Add a candle'}
         </button>
       </div>
-      <button type="button" className="link-button" onClick={() => onChange([])}>Go back to the newest five automatically</button>
+      <button type="button" className="link-button" onClick={() => onChange([])}>Go back to the signature candles</button>
     </>
   );
 }
