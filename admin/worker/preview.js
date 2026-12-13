@@ -66,7 +66,7 @@ function fillRegion(html, region, inner) {
 // admin can scroll the preview to the part being edited.
 const bootScript = (graphqlUrl) => `<script>(function(){
 var G=${JSON.stringify(graphqlUrl)},f=window.fetch;
-window.fetch=function(u,o){var s=typeof u==='string'?u:(u&&u.url)||'';if(s==='/graphql'||s===${JSON.stringify(`${STORE_ORIGIN}/graphql`)})u=G;return f.call(this,u,o);};
+window.fetch=function(u,o){var s=typeof u==='string'?u:(u&&u.url)||'';if(s==='/graphql'||s===${JSON.stringify(`${STORE_ORIGIN}/graphql`)}){if(typeof u==='string')return f.call(window,G,o);var r=u;return r.text().then(function(b){return f.call(window,G,{method:r.method,headers:r.headers,body:b});});}return f.call(this,u,o);};
 ['localStorage','sessionStorage'].forEach(function(k){try{window[k].length}catch(e){var m={};try{Object.defineProperty(window,k,{configurable:true,value:{getItem:function(x){return x in m?m[x]:null},setItem:function(x,v){m[x]=String(v)},removeItem:function(x){delete m[x]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null},get length(){return Object.keys(m).length}}})}catch(e2){}}});
 try{document.cookie}catch(e){var jar={};try{Object.defineProperty(document,'cookie',{configurable:true,get:function(){return Object.keys(jar).map(function(k){return k+'='+jar[k]}).join('; ')},set:function(v){var kv=String(v).split(';')[0],i=kv.indexOf('=');if(i>0)jar[kv.slice(0,i).trim()]=kv.slice(i+1)}})}catch(e2){}}
 var go=function(sel,instant){var t=document.querySelector(sel);if(t)window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-90,behavior:instant?'auto':'smooth'});return t;};

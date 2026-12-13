@@ -150,40 +150,36 @@ export function shippingHtml(sections) {
 }
 
 const NAME = (slot) => `Pink Tomato · ${slot}`;
-const hash = (s) => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return String(h); };
-
-// Finds or creates the template, widget and placement for one slot, and saves its settings.
-async function saveSlot(bc, env, slot, settings) {
+// Finds or creates the template, widget and placement for one slot on the store, and saves its settings.
+// Everything is looked up by name each time (not remembered), so a widget deleted in BigCommerce is
+// simply made again. found: the store's templates and widgets, shared by the slots of one save.
+async function saveSlot(bc, env, slot, settings, found) {
   const { template, region } = SLOTS[slot];
-  const ref = JSON.parse((await env.STORE.get(`cms:${slot}`)) || '{}');
+  found.templates = found.templates || (await bc.get('/v3/content/widget-templates?limit=250')).data;
+  found.widgets = found.widgets || (await bc.get('/v3/content/widgets?limit=250')).data;
 
-  if (!ref.template) {
-    const existing = (await bc.get('/v3/content/widget-templates?limit=250')).data.find((t) => t.name === NAME(slot));
-    ref.template = existing?.uuid || (await bc.post('/v3/content/widget-templates', { name: NAME(slot), template })).data.uuid;
-    ref.templateHash = existing ? '' : hash(template);
-  }
-  if (ref.templateHash !== hash(template)) {
-    await bc.put(`/v3/content/widget-templates/${ref.template}`, { name: NAME(slot), template, create_new_version: false });
-    ref.templateHash = hash(template);
+  let tpl = found.templates.find((t) => t.name === NAME(slot));
+  if (!tpl) {
+    tpl = (await bc.post('/v3/content/widget-templates', { name: NAME(slot), template })).data;
+    found.templates.push(tpl);
+  } else if (tpl.template !== template) {
+    await bc.put(`/v3/content/widget-templates/${tpl.uuid}`, { name: NAME(slot), template, create_new_version: false });
   }
 
-  if (!ref.widget) {
-    const existing = (await bc.get('/v3/content/widgets?limit=250')).data.find((w) => w.name === NAME(slot));
-    ref.widget = existing?.uuid;
-  }
-  if (ref.widget) {
-    await bc.put(`/v3/content/widgets/${ref.widget}`, { widget_configuration: settings });
+  let widget = found.widgets.find((w) => w.name === NAME(slot));
+  if (widget) {
+    await bc.put(`/v3/content/widgets/${widget.uuid}`, { widget_configuration: settings });
   } else {
-    ref.widget = (await bc.post('/v3/content/widgets', { name: NAME(slot), widget_template_uuid: ref.template, widget_configuration: settings, channel_id: Number(env.CHANNEL_ID) })).data.uuid;
+    widget = (await bc.post('/v3/content/widgets', { name: NAME(slot), widget_template_uuid: tpl.uuid, widget_configuration: settings, channel_id: Number(env.CHANNEL_ID) })).data;
+    found.widgets.push(widget);
   }
 
-  if (!ref.placement) {
-    const placed = (await bc.get(`/v3/content/placements?widget_uuid=${ref.widget}&limit=50`)).data;
-    ref.placement = placed[0]?.uuid || (await bc.post('/v3/content/placements', {
-      widget_uuid: ref.widget, template_file: 'pages/home', region, status: 'active', sort_order: 1, channel_id: Number(env.CHANNEL_ID),
-    })).data.uuid;
+  const placed = (await bc.get(`/v3/content/placements?widget_uuid=${widget.uuid}&limit=50`)).data;
+  if (!placed.length) {
+    await bc.post('/v3/content/placements', { widget_uuid: widget.uuid, template_file: 'pages/home', region, status: 'active', sort_order: 1, channel_id: Number(env.CHANNEL_ID) });
+  } else if (!placed.some((pl) => pl.status === 'active')) {
+    await bc.put(`/v3/content/placements/${placed[0].uuid}`, { status: 'active' });
   }
-  await env.STORE.put(`cms:${slot}`, JSON.stringify(ref));
 }
 
 async function savePage(bc, type, change) {
@@ -192,15 +188,34 @@ async function savePage(bc, type, change) {
   await bc.put(`/v3/content/pages/${page.id}`, change);
 }
 
-// Saved editor copies, keyed like the React site's site_content rows.
-export async function getContent(env) {
+// The widget each saved section needs on the store. A section whose widget isn't on the store (for
+// example deleted in BigCommerce) counts as not saved, so the admin shows what shoppers actually see.
+const KEY_SLOT = { announcement: 'announcement', home: 'showcase', footer: 'newsletter', promos: 'promos', notePhotos: 'notePhotos' };
+
+// Saved editor copies, keyed like the React site's site_content rows. With bc, checked against the store.
+export async function getContent(env, bc) {
   const keys = ['announcement', 'home', 'shipping', 'contact', 'blog', 'footer', 'featured', 'notePhotos', 'promos'];
   const values = await Promise.all(keys.map((k) => env.STORE.get(`content:${k}`, 'json')));
-  return Object.fromEntries(keys.map((k, i) => [k, values[i]]).filter(([, v]) => v));
+  const saved = Object.fromEntries(keys.map((k, i) => [k, values[i]]).filter(([, v]) => v));
+  if (!bc) return saved;
+
+  const [widgets, placements] = await Promise.all([
+    bc.get('/v3/content/widgets?limit=250').then((r) => r.data),
+    bc.get('/v3/content/placements?limit=250').then((r) => r.data),
+  ]);
+  const live = new Set(placements.filter((pl) => pl.status === 'active').map((pl) => pl.widget?.uuid));
+  const onStore = (slot) => widgets.find((w) => w.name === NAME(slot) && live.has(w.uuid));
+  for (const [key, slot] of Object.entries(KEY_SLOT)) if (saved[key] && !onStore(slot)) delete saved[key];
+  // The featured candles are whatever the store's products widget lists.
+  const products = onStore('products');
+  const ids = String(products?.widget_configuration?.ids || '').split(',').map(Number).filter((n) => Number.isInteger(n) && n > 0);
+  if (ids.length) saved.featured = { ids }; else delete saved.featured;
+  return saved;
 }
 
 export async function saveContent(bc, env, origin, pages) {
-  const saved = await getContent(env);
+  const saved = await getContent(env, bc);
+  const found = {};
   const next = { ...saved };
   for (const { key, value } of pages) next[key] = value;
   const featuredIds = (next.featured?.ids || []).filter((n) => Number.isInteger(n) && n > 0).slice(0, 8).join(',');
@@ -215,10 +230,10 @@ export async function saveContent(bc, env, origin, pages) {
     } else if (key === 'featured') {
       // The featured list lives in the homepage's products slot, so that slot is saved again.
       const home = next.home || { productsEyebrow: 'Featured candles', productsTitle: 'Our most-loved scents' };
-      await saveSlot(bc, env, 'products', widgetSettings('home', home, origin, featuredIds).products);
+      await saveSlot(bc, env, 'products', widgetSettings('home', home, origin, featuredIds).products, found);
     } else if (['announcement', 'home', 'footer', 'notePhotos', 'promos'].includes(key)) {
       const settings = widgetSettings(key, value, origin, featuredIds);
-      for (const [slot, s] of Object.entries(settings)) await saveSlot(bc, env, slot, s);
+      for (const [slot, s] of Object.entries(settings)) await saveSlot(bc, env, slot, s, found);
     } else {
       throw new AdminError('Unknown content section.');
     }
