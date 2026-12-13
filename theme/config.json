@@ -1,6 +1,6 @@
 {
   "name": "Pink Tomato",
-  "version": "1.0.25",
+  "version": "1.0.26",
   "template_engine": "handlebars_v4",
   "meta": {
     "price": 0,
