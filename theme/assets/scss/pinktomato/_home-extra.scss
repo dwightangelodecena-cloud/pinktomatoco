@@ -401,6 +401,7 @@ body:has([data-pt-compact-header]) .header-logo { display: none; }
     padding: 4px var(--gutter) 14px;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
     scroll-padding: 0 var(--gutter);
     scrollbar-width: none;
     &::-webkit-scrollbar { display: none; }

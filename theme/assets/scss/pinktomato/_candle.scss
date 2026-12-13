@@ -784,3 +784,17 @@ html.pt-doc-open { overflow: hidden; }
 .pt-pass-title { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.4; color: var(--ink); }
 .pt-pass-cell .pt-pass-rules { gap: 7px; padding: 12px 14px; border-radius: 14px; background: rgba(255, 255, 255, .55); border: 1px solid var(--line); }
 .new-password-form .pt-pass-cell { margin-top: 4px; }
+
+// ---------- Phones: more room for the form ----------
+// Sign-up sections are fieldsets, which by default won't shrink below their contents; let them fit the card.
+.pt-candle-room .auth-section, .pt-candle-room .auth-section-grid, .pt-candle-room .form-field { min-width: 0; }
+.pt-candle-room .form-input { max-width: 100%; }
+@media (max-width: 600px) {
+    // The dark room reaches the screen edges and the card fills it, so the fields get the width.
+    .pt-candle-room { margin: 0 calc(var(--gutter) * -1) 24px; padding: 20px 10px 14px; border-radius: 0; }
+    .pt-candle-room .pt-candle-card { padding: 22px 18px 24px; border-radius: 22px; }
+    .pt-candle-room .auth-tabs { margin-bottom: 22px; }
+    .pt-candle-room .auth-heading { margin-bottom: 18px; }
+    .pt-candle-room .auth-heading h1, .pt-candle-room .auth-heading h2 { font-size: 28px; }
+    .pt-candle-room .auth-section-grid { grid-template-columns: minmax(0, 1fr); }
+}

@@ -309,3 +309,12 @@
   .showcase-copy > *, .profile-note, .beyond-card--car .beyond-visual img, .beyond-draw .reeds, .beyond-draw .mist circle, .purpose-mark { animation: none !important; }
   .collection-tile, .profile-tile, .beyond-card { transition: none; }
 }
+
+/* ---------- Phones ---------- */
+// The see-through header let headings show through it while scrolling; on phones it's solid.
+@media (max-width: 767px) {
+  .main-header { background: linear-gradient(180deg, #fdf6f1, #f8ece6) !important; }
+}
+// Sign-up fields already show a soft red ring when focused; no extra browser outline on top.
+.pt-candle-room .form-input:focus, .pt-candle-room .form-input:focus-visible { outline: none !important; }
+@media (max-width: 420px) { .wholesale .button { white-space: nowrap; padding-left: 22px; padding-right: 22px; font-size: 15px; } }

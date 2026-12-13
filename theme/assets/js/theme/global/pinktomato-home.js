@@ -43,10 +43,25 @@ function initReveals() {
         items.forEach(show);
         return;
     }
+    // Cards inside a sideways swipe row (phones) all appear once, together, when the row comes into
+    // view, and then stay put: revealing them one by one as they're swiped in made the row wobble.
+    const swipes = (el) => el.parentElement && /auto|scroll/.test(getComputedStyle(el.parentElement).overflowX);
+    const rows = new Set();
+    const inRows = Array.from(items).filter((el) => swipes(el) && rows.add(el.parentElement));
+    if (rows.size) {
+        const rowObserver = new IntersectionObserver((entries) => {
+            entries.forEach((e) => {
+                if (!e.isIntersecting) return;
+                Array.from(e.target.children).forEach((el, i) => { if (el.matches('[data-pt-reveal]')) { el.dataset.ptReveal = String(i * 60); show(el); } });
+                rowObserver.unobserve(e.target);
+            });
+        }, { rootMargin: '0px 0px -8% 0px' });
+        rows.forEach((row) => rowObserver.observe(row));
+    }
     const observer = new IntersectionObserver((entries) => {
         entries.forEach((e) => {
-            // The four fact cards under the hero come and go: they appear as you scroll down
-            // from the header and slide away again when you scroll back up to it.
+            // The four fact cards under the hero come and go on wider screens: they appear as you
+            // scroll down from the header and slide away again when you scroll back up to it.
             const repeat = e.target.closest('.value-props');
             if (e.isIntersecting) {
                 show(e.target);
@@ -56,7 +71,7 @@ function initReveals() {
             }
         });
     }, { rootMargin: '0px 0px -8% 0px' });
-    items.forEach((el) => observer.observe(el));
+    items.forEach((el) => { if (!inRows.includes(el)) observer.observe(el); });
 
     const steps = document.querySelector('[data-pt-process]');
     if (steps) {
