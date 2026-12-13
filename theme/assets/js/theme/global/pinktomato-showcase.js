@@ -13,6 +13,7 @@ const TINTS = [
     { glow: 'rgba(240, 170, 160, .45)', bg: '#2a1b1c' }, // blush
 ];
 const AUTOPLAY_MS = 7000;
+const MAX = 7; // candles in the hero
 // Where the ingredients float, as % of the stage (kept clear of the words and thumbnails).
 const SPOTS = [
     { x: 36, y: 16, s: 58, r: -18 }, { x: 62, y: 12, s: 46, r: 24 }, { x: 31, y: 70, s: 50, r: 12 },
@@ -21,7 +22,7 @@ const SPOTS = [
 ];
 
 const QUERY = `query Showcase($ids: [Int!]) {
-  site { products(entityIds: $ids, first: 5) { edges { node {
+  site { products(entityIds: $ids, first: 8) { edges { node {
     entityId name path plainTextDescription(characterLimit: 2000)
     defaultImage { zoom: url(width: 1000) thumb: url(width: 300) }
   } } } }
@@ -254,23 +255,32 @@ export default function pinkTomatoShowcase(context) {
         });
     }
 
-    bind();
-    tint(0);
-    select(0, { first: true });
-    root.classList.add('is-ready');
-    schedule();
-
-    // Descriptions (story, scent notes) and the admin's homepage picks come from GraphQL.
+    // Which candles: the admin's hero slides, else the admin's homepage picks, else the signature
+    // candles named in the template (data-default-picks). The page's own newest products are only a
+    // fallback for when those can't load.
     const token = context.storefrontApiToken;
-    const slides = list(copy ? copy.dataset.slides : '').filter((x) => x && Number(x.id) > 0).slice(0, 5);
+    const slides = list(copy ? copy.dataset.slides : '').filter((x) => x && Number(x.id) > 0).slice(0, MAX);
     const marker = document.querySelector('[data-pt-featured]');
+    const ids = (s) => String(s || '').split(',').map(Number).filter(Boolean).slice(0, MAX);
     const picked = slides.length ? slides.map((x) => Number(x.id))
-        : (marker ? marker.dataset.ptFeatured.split(',').map(Number).filter(Boolean).slice(0, 5) : []);
-    const ids = picked.length ? picked : thumbs.map((t) => Number(t.dataset.id)).filter(Boolean);
-    if (!token || !ids.length) return;
-    fetchProducts(token, ids).then((products) => {
-        if (!products.length) return;
-        if (picked.length) {
+        : (marker ? ids(marker.dataset.ptFeatured) : ids(root.dataset.defaultPicks));
+
+    const start = () => {
+        bind();
+        tint(0);
+        select(0, { first: true });
+        root.classList.remove('is-waiting');
+        root.classList.add('is-ready');
+        schedule();
+    };
+    if (!token || !picked.length) { start(); return; }
+    // Hide the newest-products placeholder until the chosen candles arrive (no flash of the wrong one).
+    root.classList.add('is-waiting');
+    const fallback = setTimeout(start, 6000);
+    fetchProducts(token, picked).then((products) => {
+        clearTimeout(fallback);
+        if (!products.length) { if (!root.classList.contains('is-ready')) start(); return; }
+        {
             thumbsList.innerHTML = products.map((p, i) => `<li role="presentation"><button type="button" role="tab" class="showcase-thumb${i === 0 ? ' is-active' : ''}" aria-selected="${i === 0}">
                 <img src="" alt="" loading="lazy"><span class="showcase-thumb-bar" aria-hidden="true"></span></button></li>`).join('');
             thumbs = Array.from(thumbsList.querySelectorAll('.showcase-thumb'));
@@ -279,7 +289,6 @@ export default function pinkTomatoShowcase(context) {
                 Object.assign(thumbs[i].dataset, { id: String(p.entityId), name: p.name, url: p.path, image: p.defaultImage ? p.defaultImage.zoom : '' });
                 thumbs[i].querySelector('img').src = p.defaultImage ? p.defaultImage.thumb : '';
             });
-            bind();
         }
         products.forEach((p) => {
             const t = thumbs.find((x) => Number(x.dataset.id) === p.entityId);
@@ -293,7 +302,13 @@ export default function pinkTomatoShowcase(context) {
                 if (slide.color) t.dataset.color = slide.color;
             }
         });
-        select(picked.length ? 0 : current, { first: true });
-        schedule();
-    }).catch(() => { /* keep what the page rendered */ });
+        if (root.classList.contains('is-ready')) {
+            // The fallback already started (slow connection): switch to the chosen candles now.
+            bind();
+            select(0, { first: true });
+            schedule();
+        } else {
+            start();
+        }
+    }).catch(() => { clearTimeout(fallback); if (!root.classList.contains('is-ready')) start(); });
 }

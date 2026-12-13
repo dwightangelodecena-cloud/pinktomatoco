@@ -1,4 +1,6 @@
-// Scroll reveals and the homepage mood finder.
+// Scroll reveals, featured candles, fragrance profiles, product lines and reviews on the homepage.
+import { artFor } from './pinktomato-notes';
+
 const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (c) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 }[c]));
@@ -182,8 +184,11 @@ const FEATURED_QUERY = `query Featured($ids: [Int!]) {
   } } } }
 }`;
 
-export const card = (p, i, { badge = true } = {}) => {
-    const name = escapeHtml(p.name);
+// "COFFEE LATTE" → "Coffee Latte" (some product names are typed in capitals).
+const niceName = (s) => (s === s.toUpperCase() ? s.toLowerCase().replace(/(^|[\s'-])([a-z])/g, (m, a, b) => a + b.toUpperCase()) : s);
+
+export const card = (p, i, { badge = true, note = '' } = {}) => {
+    const name = escapeHtml(niceName(p.name));
     const href = escapeHtml(p.path);
     const { min, max } = p.prices.priceRange;
     const price = min.value === max.value ? money(p.prices.price.value) : `${money(min.value)} - ${money(max.value)}`;
@@ -197,6 +202,7 @@ export const card = (p, i, { badge = true } = {}) => {
             <button type="button" class="quick-view-button quickview" data-product-id="${p.entityId}">${icon('eye', 16)} Quick View</button>
         </div>
         <div class="product-item-details">
+            ${note ? `<p class="product-item-note">${escapeHtml(note)}</p>` : ''}
             <h3 class="product-item-title"><a href="${href}">${name}</a></h3>
             <div class="product-item-price">${price}</div>
             <a href="${href}" class="product-item-action">Choose options ${icon('arrow-right', 16)}</a>
@@ -204,13 +210,26 @@ export const card = (p, i, { badge = true } = {}) => {
     </article>`;
 };
 
-// The admin's Content tab can choose the homepage products. Its saved list arrives as
-// data-pt-featured="12,7,3"; without one, the newest products the theme rendered stay.
+// How each featured candle smells, in a few words (from Theresa's scent list).
+const SCENT_FEEL = {
+    113: 'Bright & uplifting', 115: 'Calm & classic', 120: 'Floral & refreshing', 121: 'Coastal & calm',
+    126: 'Warm & smoky', 133: 'Sweet & creamy', 139: 'Rich & comforting', 116: 'Fresh & evergreen',
+    129: 'Fresh & herbal', 138: 'Warm & spiced', 128: 'Soft & floral', 119: 'Cozy & nostalgic',
+    118: 'Crisp & peaceful', 117: 'Smoky & bold', 125: 'Rich & honeyed', 127: 'Warm & refined',
+    122: 'Clean & relaxing', 123: 'Dreamy & calm', 114: 'Fresh & serene', 130: 'Smooth & refined',
+};
+
+// The featured candles: the admin's saved list (data-pt-featured="12,7,3" from Content → Homepage),
+// else the template's data-default-ids. The newest products the page rendered are only a fallback.
 async function initFeatured(token) {
     const marker = document.querySelector('[data-pt-featured]');
     const grid = document.querySelector('[data-pt-product-grid]');
-    const ids = marker ? marker.dataset.ptFeatured.split(',').map(Number).filter(Boolean) : [];
-    if (!grid || !ids.length || !token) return;
+    if (!grid) return;
+    const list = (s) => String(s || '').split(',').map(Number).filter(Boolean);
+    const ids = marker ? list(marker.dataset.ptFeatured) : list(grid.dataset.defaultIds);
+    const reveal = () => grid.classList.add('is-loaded');
+    const fallback = setTimeout(reveal, 5000);
+    if (!ids.length || !token) { clearTimeout(fallback); reveal(); return; }
     try {
         const response = await fetch('/graphql', {
             method: 'POST',
@@ -221,10 +240,42 @@ async function initFeatured(token) {
         const { data } = await response.json();
         const byId = new Map(data.site.products.edges.map((e) => [e.node.entityId, e.node]));
         const chosen = ids.map((id) => byId.get(id)).filter(Boolean);
-        if (chosen.length) grid.innerHTML = chosen.map(card).join('');
+        if (chosen.length) {
+            grid.innerHTML = chosen.map((p, i) => card(p, i, { badge: false, note: SCENT_FEEL[p.entityId] || '' })).join('');
+            grid.classList.add('is-featured');
+        }
     } catch (err) {
         // Keep the newest products if the list can't load.
     }
+    clearTimeout(fallback);
+    reveal();
+}
+
+// Shop by fragrance profile: each tile draws its ingredients.
+function initProfiles() {
+    document.querySelectorAll('[data-pt-profile-art]').forEach((el) => {
+        const art = artFor(el.dataset.ptProfileArt.split(','));
+        el.innerHTML = art.map((svg, i) => `<span class="profile-note" style="--n:${i}">${svg}</span>`).join('');
+    });
+}
+
+// Beyond the flame: a product line with its own visible store category links there; reed diffusers and
+// room sprays stay "Coming soon" (linking to the contact form) until that category exists.
+function initProductLines() {
+    const cats = document.querySelector('template[data-pt-categories]');
+    if (!cats) return;
+    const found = Array.from(cats.content.querySelectorAll('a'));
+    document.querySelectorAll('[data-pt-line]').forEach((link) => {
+        const hit = found.find((a) => a.textContent.toLowerCase().indexOf(link.dataset.ptLine) !== -1);
+        if (!hit) return;
+        link.href = hit.getAttribute('href');
+        const card = link.closest('[data-pt-soon]');
+        if (!card) return;
+        card.removeAttribute('data-pt-soon');
+        const label = card.querySelector('[data-pt-soon-label]');
+        if (label) label.remove();
+        link.firstChild.textContent = `Shop ${card.querySelector('h3').textContent.replace(/^Artisan /, '').toLowerCase()} `;
+    });
 }
 
 // Shop by category appears once the store has at least two visible categories besides Shop All.
@@ -317,6 +368,8 @@ async function initReviews(token) {
 
 export default function pinkTomatoHome(context) {
     initCategories(context.storefrontApiToken);
+    initProfiles();
+    initProductLines();
     initReveals();
     initReviews(context.storefrontApiToken);
     // A saved "hide the mood finder" choice arrives as a marker in its content slot.

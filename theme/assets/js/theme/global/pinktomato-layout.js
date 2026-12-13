@@ -39,8 +39,11 @@ export default function pinkTomatoLayout() {
 
     toggle.addEventListener('click', () => setMenu(!menu.classList.contains('is-open')));
     backdrop.addEventListener('click', () => setMenu(false));
-    shop.addEventListener('mouseenter', () => setShop(true));
-    shop.addEventListener('mouseleave', () => setShop(false));
+    // Hover opens the Candles panel only on computers; on phones a tap would fire a fake hover
+    // first and then the click, opening and closing it in one go.
+    const hover = window.matchMedia('(hover: hover) and (pointer: fine)');
+    shop.addEventListener('mouseenter', () => { if (hover.matches && !mobile.matches) setShop(true); });
+    shop.addEventListener('mouseleave', () => { if (hover.matches && !mobile.matches) setShop(false); });
     shopButton.addEventListener('click', () => setShop(!shop.classList.contains('is-open')));
     searchToggle.addEventListener('click', () => setSearch(!search.classList.contains('is-open')));
     search.querySelector('[data-pt-search-close]').addEventListener('click', () => setSearch(false));
@@ -154,9 +157,31 @@ export default function pinkTomatoLayout() {
     const sortSelect = document.querySelector('[data-pt-sort-select]');
     if (sortSelect) sortSelect.addEventListener('change', () => sortSelect.form.submit());
 
+    // Menu items for product lines (Wickless, Car Diffusers, Reed Diffusers, Room Sprays) go to the
+    // store's category of that name once it exists and is visible; until then they keep their
+    // fallback link (a product page or the matching homepage section).
+    const cats = header.querySelector('template[data-pt-categories]');
+    if (cats) {
+        const found = Array.from(cats.content.querySelectorAll('a'));
+        header.querySelectorAll('[data-pt-match]').forEach((link) => {
+            const word = link.dataset.ptMatch;
+            const hit = found.find((a) => a.textContent.toLowerCase().indexOf(word) !== -1);
+            if (hit) link.href = hit.getAttribute('href');
+        });
+    }
+
+    // Links to homepage sections close the phone menu (the page scrolls there).
+    menu.querySelectorAll('a[href^="/#"]').forEach((link) => {
+        link.addEventListener('click', () => setMenu(false));
+    });
+
     const path = window.location.pathname.replace(/\/+$/, '') || '/';
     document.querySelectorAll('[data-pt-nav]').forEach((link) => {
-        const target = new URL(link.href).pathname.replace(/\/+$/, '') || '/';
+        const url = new URL(link.href);
+        if (url.hash) return; // section links never count as "this page"
+        const target = url.pathname.replace(/\/+$/, '') || '/';
         if (target === path) link.classList.add('active');
     });
+    const home = header.querySelector('[data-pt-nav-home]');
+    if (home && path === '/') home.classList.add('active');
 }
