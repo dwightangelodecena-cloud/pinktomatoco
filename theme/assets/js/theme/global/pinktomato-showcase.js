@@ -93,7 +93,7 @@ export default function pinkTomatoShowcase(context) {
         const fromText = notesFromText(d.description || '');
         if (fromText.length) return fromText;
         if (LABEL_NOTES[Number(d.id)]) return LABEL_NOTES[Number(d.id)];
-        return String(d.name || '').split(/s+/);
+        return String(d.name || '').split(/\s+/);
     };
 
     // Wording saved in the admin (Content → Hero & Banners).
@@ -102,7 +102,7 @@ export default function pinkTomatoShowcase(context) {
         const set = (sel, value) => { const el = $(sel); if (el && value) el.textContent = value; };
         set('[data-pt-showcase-eyebrow]', copy.dataset.eyebrow);
         set('[data-pt-showcase-tagline]', copy.dataset.tagline);
-        set('[data-pt-showcase-side-text]', copy.dataset.text);
+        set('[data-pt-showcase-text]', copy.dataset.text);
         set('[data-pt-showcase-all]', copy.dataset.button);
     }
 
@@ -212,7 +212,7 @@ export default function pinkTomatoShowcase(context) {
         setTimeout(() => {
             if (word) word.textContent = d.name;
             if (title) title.textContent = d.name;
-            if (text) text.textContent = storyText(d.description);
+            if (text) text.textContent = storyText(d.description) || (copy && copy.dataset.text) || text.textContent;
             showChips(d);
             if (link) link.href = d.url;
             root.classList.remove('is-switching');

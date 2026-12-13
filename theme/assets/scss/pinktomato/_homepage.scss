@@ -263,7 +263,7 @@
 @media (max-width: 480px) { .about-facts { grid-template-columns: 1fr; } .about-badge { right: 8px; } }
 
 /* ---------- 15 Wholesale ---------- */
-.wholesale { scroll-margin-top: 90px; }
+.wholesale { scroll-margin-top: 90px; padding-bottom: var(--space-section); }
 .wholesale-panel {
   position: relative; overflow: hidden; display: grid; gap: 28px; padding: clamp(32px, 5vw, 64px);
   border-radius: 28px; color: var(--night-text);
