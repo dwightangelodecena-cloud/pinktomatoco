@@ -11,11 +11,11 @@ const SHAPES = [
 ];
 const MAX_OUTPUT = 2000;
 
-// offerCutout: show the "Remove the background" switch (off by default). The homepage showcase
-// candles always have their background removed, so they don't show it.
-export default function ImageCropper({ file, defaultShape = 'original', offerCutout = false, onDone, onCancel }) {
+// offerCutout: show the "Remove the background" switch; cutoutOn: whether it starts switched on
+// (on for the homepage showcase candles, off elsewhere).
+export default function ImageCropper({ file, defaultShape = 'original', offerCutout = false, cutoutOn = false, onDone, onCancel }) {
   const [img, setImg] = useState(null);
-  const [cutout, setCutout] = useState(false);
+  const [cutout, setCutout] = useState(cutoutOn);
   const [shape, setShape] = useState(defaultShape);
   const [zoom, setZoom] = useState(1);
   const [pos, setPos] = useState(null); // null: centred
@@ -111,7 +111,7 @@ export default function ImageCropper({ file, defaultShape = 'original', offerCut
         {offerCutout && (
           <label className="admin-switch cropper-cutout">
             <input type="checkbox" checked={cutout} onChange={(e) => setCutout(e.target.checked)} />
-            <span>Remove the background <small>(good for product or ingredient photos; leave off for scenes and lifestyle photos)</small></span>
+            <span>Remove the background <small>(good for product or ingredient photos; turn off for scenes, or for a picture that already has no background)</small></span>
           </label>
         )}
         <div className="admin-actions">
@@ -127,12 +127,13 @@ export default function ImageCropper({ file, defaultShape = 'original', offerCut
 // For upload buttons: opens the editor for a file and resolves with { file, removeBackground } (or null if cancelled).
 export function useCropper() {
   const [job, setJob] = useState(null);
-  const edit = (file, defaultShape, { offerCutout = false } = {}) => new Promise((resolve) => setJob({ file, defaultShape, offerCutout, resolve }));
+  const edit = (file, defaultShape, { offerCutout = false, cutoutOn = false } = {}) => new Promise((resolve) => setJob({ file, defaultShape, offerCutout, cutoutOn, resolve }));
   const modal = job && (
     <ImageCropper
       file={job.file}
       defaultShape={job.defaultShape}
       offerCutout={job.offerCutout}
+      cutoutOn={job.cutoutOn}
       onDone={(f, opts) => { job.resolve({ file: f, ...opts }); setJob(null); }}
       onCancel={() => { job.resolve(null); setJob(null); }}
     />

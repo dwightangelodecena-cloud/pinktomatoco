@@ -48,13 +48,13 @@ function CutoutUpload({ label, onDone }) {
     if (!file) return;
     setError('');
     try {
-      // Crop and zoom first, then remove the background from the adjusted photo.
-      // Showcase candles always have their background removed (no switch here).
-      const choice = await cropper.edit(file, 'original');
+      // Crop and zoom first, then remove the background from the adjusted photo (switched on by
+      // default; off for a picture that's already cut out).
+      const choice = await cropper.edit(file, 'original', { offerCutout: true, cutoutOn: true });
       if (!choice) return;
-      const cut = await cutOut(choice.file, setStep);
+      const ready = choice.removeBackground ? await cutOut(choice.file, setStep) : choice.file;
       setStep('Uploading…');
-      onDone(await uploadImage(cut, true));
+      onDone(await uploadImage(ready, true));
     } catch (err) {
       setError(err.message || 'The background could not be removed. Please try another photo.');
     }
@@ -139,7 +139,7 @@ function CandleRow({ slide, index, count, products, onChange, onRemove, onMove }
             ))}
             {(slide.images || []).length < 4 && <CutoutUpload label="Add ingredient picture" onDone={(src) => set({ images: [...(slide.images || []), src] })} />}
           </div>
-          <small className="content-hint">The background is removed automatically. These float alongside the drawn ingredients.</small>
+          <small className="content-hint">The background can be removed for you when you upload. These float alongside the drawn ingredients.</small>
         </div>
       </div>
       <button type="button" className="content-tool is-danger hero-candle-remove" disabled={last} title={last ? 'The hero needs at least one candle' : undefined} onClick={onRemove}><TrashIcon size={14} /> Remove</button>

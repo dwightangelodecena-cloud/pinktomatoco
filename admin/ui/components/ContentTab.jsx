@@ -46,7 +46,7 @@ function HeroBanners({ draft, edit }) {
         <Text label="Short text under the tagline (shown when a candle has no description)" rows={2} value={home.heroText} onChange={(heroText) => edit('home', { heroText }, 'heroText')} />
         <Text label="Button text (goes to Candles)" value={home.heroButton} onChange={(heroButton) => edit('home', { heroButton }, 'heroButton')} />
       </Section>
-      <Section collapsible defaultOpen Icon={ImageIcon} title="Showcase candles" previewKey="hero" intro="1 to 7 candles, in order. Upload a photo and its background is removed for you. Type scent notes (like Taro, Rose, Apple) and matching ingredients float around the candle.">
+      <Section collapsible defaultOpen Icon={ImageIcon} title="Showcase candles" previewKey="hero" intro="1 to 7 candles, in order. Upload a photo and its background can be removed for you. Type scent notes (like Taro, Rose, Apple) and matching ingredients float around the candle.">
         <HeroCandles slides={home.heroSlides || []} onChange={(heroSlides) => edit('home', { heroSlides })} />
       </Section>
     </>
