@@ -51,9 +51,15 @@
             <li><a href="{{urls.sitemap}}">Sitemap</a></li>
         </ul>
         <ul class="footer-menu">
-            <li class="footer-menu-header">Categories</li>
-            <li><a href="/shop-all/">Shop All</a></li>
-            {{#each categories}}{{#if name '!==' 'Shop All'}}<li><a href="{{url}}">{{name}}</a></li>{{/if}}{{/each}}
+            {{!-- A short, fixed list; the full category list lives in the Candles menu. --}}
+            <li class="footer-menu-header">Shop</li>
+            <li><a href="/shop-all/">Shop all</a></li>
+            <li><a href="/wooden-wick-collection/">Wooden wick candles</a></li>
+            <li><a href="/cotton-wick-collection/">Cotton wick candles</a></li>
+            <li><a href="/decorative-embed-candles/">Decorative embed candles</a></li>
+            {{#each categories}}{{#if name '===' 'Wax Melts'}}<li><a href="{{url}}">Wax melts</a></li>{{/if}}{{/each}}
+            <li><a href="/car-diffusers/">Car diffusers</a></li>
+            <li><a href="/#fragrance-profiles">Shop by scent</a></li>
         </ul>
         <ul class="footer-menu">
             <li class="footer-menu-header">Account</li>
