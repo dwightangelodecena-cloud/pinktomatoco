@@ -1,0 +1,10 @@
+{
+  "name": "pinktomato-photo-studio",
+  "private": true,
+  "type": "module",
+  "description": "Turns product photos into matching studio-style photos and puts them on the store.",
+  "dependencies": {
+    "@imgly/background-removal-node": "^1.4.5",
+    "sharp": "0.32.6"
+  }
+}
