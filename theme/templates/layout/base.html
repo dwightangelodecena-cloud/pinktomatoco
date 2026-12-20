@@ -32,10 +32,10 @@
                 box-shadow: 0 0 40px 14px rgba(245, 166, 90, .45), 0 0 140px 60px rgba(245, 120, 60, .18);
                 transform-origin: 50% 100%; animation: pt-intro-ignite .9s cubic-bezier(.34, 1.56, .64, 1) .15s both, pt-intro-flicker 1.4s ease-in-out 1s infinite; }
             #pt-intro .pt-intro-wick { width: 3px; height: 14px; margin-top: -16px; border-radius: 2px; background: #2b1a14; }
-            #pt-intro .pt-intro-word { font: 500 clamp(30px, 5vw, 52px)/1 'Fraunces', Georgia, serif; letter-spacing: -.02em; color: #fff3e8;
+            #pt-intro .pt-intro-word { font: 500 clamp(34px, 5.6vw, 58px)/1 'Bodoni Moda', 'Fraunces', Georgia, serif; letter-spacing: -.005em; color: #fff3e8;
                 opacity: 0; filter: blur(10px); animation: pt-intro-word 1s cubic-bezier(.2, .7, .2, 1) .55s both; text-align: center; }
-            #pt-intro .pt-intro-word em { font-style: italic; color: #ffc89a; }
-            #pt-intro .pt-intro-sub { font: 700 11px/1 'DM Sans', system-ui, sans-serif; letter-spacing: .3em; text-transform: uppercase; color: #d9b29a;
+            #pt-intro .pt-intro-word em { font-style: normal; color: #ffc89a; }
+            #pt-intro .pt-intro-sub { font: 300 12px/1 'Montserrat', 'DM Sans', system-ui, sans-serif; letter-spacing: .42em; text-transform: uppercase; color: #d9b29a;
                 opacity: 0; animation: pt-intro-word .9s ease .9s both; }
             @keyframes pt-intro-ignite { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
             @keyframes pt-intro-flicker { 0%, 100% { transform: scale(1) rotate(0); } 50% { transform: scale(.95, 1.06) rotate(1.5deg); } }
@@ -58,7 +58,7 @@
                     el.id = 'pt-intro';
                     el.setAttribute('aria-hidden', 'true');
                     el.innerHTML = '<div class="pt-intro-stage"><span class="pt-intro-flame"></span><span class="pt-intro-wick"></span>'
-                        + '<p class="pt-intro-word">Pink <em>Tomato</em></p><p class="pt-intro-sub">Candle &amp; Bath Co.</p></div>';
+                        + '<p class="pt-intro-word">Pink <em>Tomato</em></p><p class="pt-intro-sub">Artisan Co.</p></div>';
                     document.body.appendChild(el);
                     root.className = root.className.replace(' pt-intro-pending', '');
                     var gone = false;
@@ -175,7 +175,7 @@
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Bodoni+Moda:opsz,wght@6..96,500&family=Montserrat:wght@300;400&family=Cormorant+Garamond:ital,wght@1,400;1,500&display=swap" rel="stylesheet">
 
         {{{stylesheet '/assets/css/theme.css'}}}
 

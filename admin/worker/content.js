@@ -56,7 +56,8 @@ export const SLOTS = {
 
 // The same icons, in the same order, as the theme's built-in announcement bar and quality facts.
 const ANNOUNCEMENT_ICONS = ['map-pin', 'leaf', 'flame', 'heart'];
-const VALUE_ICONS = ['leaf', 'flame', 'map-pin', 'hand-heart'];
+// The value props' icons, in the order of the items (map-pin, leaf, hand-heart, flame).
+const VALUE_ICONS = ['map-pin', 'leaf', 'hand-heart', 'flame'];
 // The hero's candles: product, its cut-out photo, scent notes and ingredient pictures, as JSON for the theme.
 function heroSlides(slides, origin) {
   // Seven, like the theme's showcase.
@@ -130,7 +131,7 @@ export function widgetSettings(key, value, origin, featuredIds) {
   }
   if (key === 'footer') {
     return {
-      newsletter: { heading: text(value.heading, 80), text: text(value.text, 200) },
+      newsletter: { heading: text(value.heading, 80), text: text(value.text, 300) },
       address: { address: text(value.address, 200) },
       copyright: { name: text(value.copyright, 80) },
     };

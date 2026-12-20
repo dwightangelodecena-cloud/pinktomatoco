@@ -15,7 +15,7 @@ category:
         <nav class="breadcrumbs" aria-label="Breadcrumb">
             <ol><li aria-current="page">{{category.name}}</li></ol>
         </nav>
-        <p class="eyebrow">Poured by hand in Watford City</p>
+        <p class="eyebrow">Hand-poured in North Dakota</p>
         <h1 class="page-heading">{{category.name}}</h1>
         {{#if category.description}}<div class="catalog-lead">{{{category.description}}}</div>{{/if}}
     </header>
@@ -29,6 +29,7 @@ category:
     </nav>
 
     {{#if category.products}}
+        {{#unless theme_settings.pt_hide_free_ship}}{{> components/pinktomato/free-shipping-note}}{{/unless}}
         <form class="catalog-toolbar" method="get" action="{{category.url}}" data-pt-sort>
             <span class="catalog-count">{{#if category.total_products}}{{category.total_products}}{{else}}{{category.products.length}}{{/if}} products</span>
             <label>

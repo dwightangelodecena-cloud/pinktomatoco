@@ -1,0 +1,7 @@
+{{!-- The brand lockup: "Pink Tomato" / "ARTISAN CO." / "by" + Len Parent's own signature.
+      The signature is a transparent ink image used as a CSS mask, so it takes the text colour
+      (brand ink on light headers, cream on the dark footer). Wrap it in a link that carries
+      aria-label="Pink Tomato Artisan Co. by Len Parent — home". Styles: pinktomato/_brand-sections.scss. --}}
+<span class="lockup-name">Pink Tomato</span>
+<span class="lockup-sub">Artisan Co.</span>
+<span class="lockup-by"><span class="lockup-by-word">by</span><span class="lockup-sig" style="--pt-sig: url('{{cdn 'img/len-parent-signature.png'}}')"><span class="sr-only">Len Parent</span></span></span>

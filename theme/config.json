@@ -1,6 +1,6 @@
 {
   "name": "Pink Tomato",
-  "version": "1.0.26",
+  "version": "1.0.27",
   "template_engine": "handlebars_v4",
   "meta": {
     "price": 0,
@@ -69,6 +69,7 @@
     "show_channels": false,
     "hide_breadcrumbs": false,
     "hide_page_heading": false,
+    "pt_hide_free_ship": false,
     "hide_category_page_heading": false,
     "hide_blog_page_heading": false,
     "hide_contact_us_page_heading": false,

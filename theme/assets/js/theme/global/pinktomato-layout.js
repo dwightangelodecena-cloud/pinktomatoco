@@ -6,8 +6,8 @@ export default function pinkTomatoLayout() {
     const menu = header.querySelector('[data-pt-menu]');
     const backdrop = header.querySelector('[data-pt-backdrop]');
     const toggle = header.querySelector('[data-pt-menu-toggle]');
-    const shop = header.querySelector('[data-pt-shop]');
-    const shopButton = shop.querySelector('button');
+    // Menu items with a dropdown (Signature Candles [data-pt-shop], Car Diffusers, Coming Soon).
+    const drops = Array.from(menu.querySelectorAll('.has-dropdown'));
     const search = header.querySelector('[data-pt-search]');
     const searchInput = search.querySelector('input');
     const searchToggle = header.querySelector('[data-pt-search-toggle]');
@@ -23,9 +23,13 @@ export default function pinkTomatoLayout() {
         toggle.querySelector('[data-pt-icon-open]').hidden = open;
         toggle.querySelector('[data-pt-icon-close]').hidden = !open;
     };
-    const setShop = (open) => {
-        shop.classList.toggle('is-open', open);
-        shopButton.setAttribute('aria-expanded', String(open));
+    // Opening one dropdown closes the others.
+    const setDrop = (drop, open) => {
+        drops.forEach((d) => {
+            const on = d === drop ? open : false;
+            d.classList.toggle('is-open', on);
+            d.querySelector('button').setAttribute('aria-expanded', String(on));
+        });
     };
     const setSearch = (open) => {
         search.classList.toggle('is-open', open);
@@ -39,12 +43,14 @@ export default function pinkTomatoLayout() {
 
     toggle.addEventListener('click', () => setMenu(!menu.classList.contains('is-open')));
     backdrop.addEventListener('click', () => setMenu(false));
-    // Hover opens the Candles panel only on computers; on phones a tap would fire a fake hover
+    // Hover opens a dropdown only on computers; on phones a tap would fire a fake hover
     // first and then the click, opening and closing it in one go.
     const hover = window.matchMedia('(hover: hover) and (pointer: fine)');
-    shop.addEventListener('mouseenter', () => { if (hover.matches && !mobile.matches) setShop(true); });
-    shop.addEventListener('mouseleave', () => { if (hover.matches && !mobile.matches) setShop(false); });
-    shopButton.addEventListener('click', () => setShop(!shop.classList.contains('is-open')));
+    drops.forEach((drop) => {
+        drop.addEventListener('mouseenter', () => { if (hover.matches && !mobile.matches) setDrop(drop, true); });
+        drop.addEventListener('mouseleave', () => { if (hover.matches && !mobile.matches) setDrop(drop, false); });
+        drop.querySelector('button').addEventListener('click', () => setDrop(drop, !drop.classList.contains('is-open')));
+    });
     searchToggle.addEventListener('click', () => setSearch(!search.classList.contains('is-open')));
     search.querySelector('[data-pt-search-close]').addEventListener('click', () => setSearch(false));
     document.querySelectorAll('[data-pt-open-search]').forEach((el) => {
@@ -60,10 +66,15 @@ export default function pinkTomatoLayout() {
         if (search.contains(event.target) || searchToggle.contains(event.target) || event.target.closest('[data-pt-open-search]')) return;
         setSearch(false);
     });
+    // On computers a click outside the menu closes an open dropdown.
+    document.addEventListener('click', (event) => {
+        if (!mobile.matches && !menu.contains(event.target)) setDrop(null, false);
+    });
     document.addEventListener('keydown', (event) => {
         if (event.key !== 'Escape') return;
         setMenu(false);
         setSearch(false);
+        if (!mobile.matches) setDrop(null, false);
     });
 
     // The logo always sits on the left of the nav bar (the big centred logo block is no longer used).
@@ -157,13 +168,13 @@ export default function pinkTomatoLayout() {
     const sortSelect = document.querySelector('[data-pt-sort-select]');
     if (sortSelect) sortSelect.addEventListener('change', () => sortSelect.form.submit());
 
-    // Menu items for product lines (Wickless, Car Diffusers, Reed Diffusers, Room Sprays) go to the
-    // store's category of that name once it exists and is visible; until then they keep their
-    // fallback link (a product page or the matching homepage section).
+    // Coming-soon menu items (Reed Diffusers, Room Sprays, Gift Sets & Bundles) go to the store's
+    // top-level category of that name once it exists and is visible; until then they keep their
+    // fallback link (the matching homepage card or the contact page).
     const cats = header.querySelector('template[data-pt-categories]');
     if (cats) {
         const found = Array.from(cats.content.querySelectorAll('a'));
-        header.querySelectorAll('[data-pt-match]').forEach((link) => {
+        Array.from(header.querySelectorAll('[data-pt-match]')).forEach((link) => {
             const word = link.dataset.ptMatch;
             const hit = found.find((a) => a.textContent.toLowerCase().indexOf(word) !== -1);
             if (hit) link.href = hit.getAttribute('href');

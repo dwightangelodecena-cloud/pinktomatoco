@@ -1,0 +1,482 @@
+// Brand pieces added for Theresa's December requests: the brand lockup (header + footer), the Pink Tomato Club,
+// three brand highlights, the "Made to linger" ingredients section, the two-paragraph story band,
+// FAQ links and the footer tagline. Imported last, so it wins over the older partials.
+
+// ---------- Brand lockup: "Pink Tomato" / "ARTISAN CO." / "by" + Len Parent's signature ----------
+// Bodoni Moda (medium) for the name, Montserrat Light with wide tracking for "Artisan Co.", and her real
+// signature (assets/img/len-parent-signature.png, black ink on transparent) used as a mask, so it takes
+// currentColor: brand colours on the light header, cream on the dark footer.
+// Sizes come from three custom properties: --lk-name (the name), --lk-sub ("Artisan Co.") and --lk-sig
+// (signature height; its width follows the image's 2.62 : 1 shape).
+.lockup {
+    --lk-name: 30px;
+    --lk-sub: 8.4px;
+    --lk-sig: 28px;
+    --lk-name-color: var(--ink);
+    --lk-sub-color: var(--accent-dark);
+    --lk-by-color: var(--muted);
+    --lk-sig-color: var(--accent-dark);
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    mix-blend-mode: normal;
+}
+.lockup-name {
+    display: block;
+    font-family: 'Bodoni Moda', 'Fraunces', Georgia, serif;
+    font-optical-sizing: auto;
+    font-style: normal;
+    font-weight: 500;
+    font-size: var(--lk-name);
+    letter-spacing: .004em;
+    line-height: .96;
+    color: var(--lk-name-color);
+    transition: color .4s var(--ease-out);
+}
+.lockup-sub {
+    display: block;
+    margin-top: calc(var(--lk-sub) * .62);
+    // the trailing tracking would push the line off-centre
+    padding-left: .42em;
+    font-family: 'Montserrat', var(--font-body);
+    font-style: normal;
+    font-weight: 300;
+    font-size: var(--lk-sub);
+    letter-spacing: .42em;
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--lk-sub-color);
+}
+// "by" + signature, tucked just under "Artisan Co." (the image has almost no space above the tall L and P).
+.lockup-by {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    margin-top: calc(var(--lk-sub) * .6 - var(--lk-sig) * .03);
+    // the "by" sits left of the name; nudge the pair so the signature itself looks centred
+    padding-right: calc(var(--lk-sig) * .2);
+}
+.lockup-by-word {
+    // on the signature's baseline (about 55% down the image)
+    margin-top: calc(var(--lk-sig) * .55 - var(--lk-sig) * .27 * .8);
+    margin-right: calc(var(--lk-sig) * .04);
+    font-family: 'Montserrat', var(--font-body);
+    font-style: italic;
+    font-weight: 400;
+    font-size: calc(var(--lk-sig) * .27);
+    letter-spacing: .04em;
+    line-height: 1;
+    color: var(--lk-by-color);
+}
+.lockup-sig {
+    position: relative;
+    display: block;
+    flex: none;
+    width: calc(var(--lk-sig) * 2.623);
+    height: var(--lk-sig);
+    background-color: var(--lk-sig-color);
+    -webkit-mask-image: var(--pt-sig);
+    mask-image: var(--pt-sig);
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+}
+.lockup:hover .lockup-name { color: var(--accent-dark); }
+@media (prefers-reduced-motion: reduce) { .lockup-name { transition: none; } }
+
+// Nav bar. Phones: centred between the menu button and the search / cart icons.
+.nav-logo.lockup { --lk-name: 21px; --lk-sub: 6.6px; --lk-sig: 20px; }
+// Very narrow phones: the signature line stays in the footer only.
+@media (max-width: 339px) {
+    .nav-logo.lockup .lockup-by { display: none; }
+}
+@media (min-width: 992px) {
+    .nav-logo.lockup { --lk-name: 30px; --lk-sub: 8.8px; --lk-sig: 26px; transform-origin: left center; }
+    .nav-logo.lockup.is-visible { width: auto; margin-right: 26px; overflow: visible; }
+    // the bar shrinks from 76px to 64px on scroll; the lockup shrinks with it
+    .is-scrolled .nav-logo.lockup.is-visible { transform: scale(.8); }
+}
+@media (min-width: 992px) and (max-width: 1279px) {
+    .nav-logo.lockup { --lk-name: 26px; --lk-sub: 7.6px; --lk-sig: 23px; }
+    .nav-logo.lockup.is-visible { margin-right: 12px; }
+}
+// 992–1099: the tightest desktop width
+@media (min-width: 992px) and (max-width: 1099px) {
+    .nav-logo.lockup { --lk-name: 22px; --lk-sub: 6.6px; --lk-sig: 21px; }
+    .nav-logo.lockup.is-visible { margin-right: 6px; }
+    .main-menu-list > li > .main-menu-link { padding-left: 6px; padding-right: 6px; }
+    .header-tools { margin-left: 10px; }
+}
+
+// The big centred block (hidden on every page today, kept styled in case it comes back)
+.header-logo .logo.lockup { display: inline-flex; --lk-name: 44px; --lk-sub: 11px; --lk-sig: 40px; }
+@media (min-width: 768px) {
+    .header-logo .logo.lockup { --lk-name: 60px; --lk-sub: 13.5px; --lk-sig: 52px; }
+}
+
+// Footer: a grander lockup in warm ivory, champagne and cream on the dark footer, the tagline under it
+.footer-branding .logo.lockup {
+    --lk-name: 42px;
+    --lk-sub: 11.4px;
+    --lk-sig: 50px;
+    --lk-name-color: #fbf3e6;
+    --lk-sub-color: #e3c39b;
+    --lk-by-color: #cdb9a8;
+    --lk-sig-color: #f6e7d2;
+    display: inline-flex;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+}
+@media (min-width: 992px) {
+    .footer-branding .logo.lockup { --lk-name: 48px; --lk-sub: 12.6px; --lk-sig: 58px; }
+}
+.footer-branding .logo.lockup:hover { transform: none; }
+.footer-branding .lockup:hover .lockup-name { color: var(--ember-hot); }
+.footer-tagline {
+    margin: 22px 0 0;
+    padding-top: 16px;
+    max-width: 360px;
+    border-top: 1px solid rgba(255, 225, 200, .16);
+    font-family: 'Cormorant Garamond', var(--font-display);
+    font-style: italic;
+    font-weight: 500;
+    font-size: 21px;
+    line-height: 1.35;
+    letter-spacing: .01em;
+    color: #f1e4d4;
+}
+.footer-branding address { color: #c5b6b3; }
+
+// ---------- Nav: "Coming soon" tag on Reed Diffusers and Room Sprays ----------
+.nav-soon {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    font-family: var(--font-body);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .12em;
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--accent-dark);
+    white-space: nowrap;
+}
+// Phone menu: the label keeps one line; the tag sits after it, or drops under it if there is no room
+@media (max-width: 991px) {
+    .main-menu-link--soon { flex-wrap: wrap; column-gap: 12px; row-gap: 4px; }
+    .main-menu-link--soon > span:first-child { flex: none; white-space: nowrap; }
+    .main-menu-link--soon .nav-soon { flex: none; margin-left: 0; font-size: 9.5px; }
+}
+@media (min-width: 992px) {
+    // Desktop: a tiny line of capitals above the label, taking no width in the row
+    .main-menu-link--soon { position: relative; }
+    .main-menu-link--soon .nav-soon {
+        position: absolute;
+        left: 50%;
+        top: -5px;
+        margin: 0;
+        padding: 0;
+        background: none;
+        font-size: 7.4px;
+        letter-spacing: .16em;
+        transform: translateX(-50%);
+        pointer-events: none;
+    }
+    .main-menu-link--soon.active .nav-soon { color: var(--accent-dark); }
+}
+
+// ---------- Nav dropdown triggers (Signature Candles, Car Diffusers, Coming Soon) ----------
+// No focus box after a tap or click; keyboard focus keeps its ring.
+.main-menu-link:focus:not(:focus-visible) { outline: none !important; box-shadow: none; }  // beats the global blue :focus ring (tools/_theme_focus.scss)
+// Phone menu: the chevron turns when its section is open, as on desktop.
+@media (max-width: 991px) {
+    .has-dropdown > .main-menu-link svg { transition: transform .3s var(--ease); }
+    .has-dropdown.is-open > .main-menu-link svg { transform: rotate(180deg); }
+    .dropdown:not(.mega) { padding-bottom: 8px; }
+    .dropdown:not(.mega) a { font-size: 15px; }
+}
+
+// ---------- The Pink Tomato Club (the footer newsletter) ----------
+.pt-club { scroll-margin-top: 96px; }
+.pt-club-eyebrow {
+    margin: 0 0 12px;
+    font-family: 'Montserrat', var(--font-body);
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: .3em;
+    line-height: 1.5;
+    text-transform: uppercase;
+    color: #e3c39b;
+}
+.footer-heading.pt-club-title {
+    margin: 0 0 14px;
+    font-family: 'Bodoni Moda', var(--font-display);
+    font-weight: 500;
+    font-size: 30px;
+    line-height: 1.15;
+    letter-spacing: 0;
+    color: #fbf3e6;
+}
+.pt-club-word {
+    display: inline-block;
+    margin-left: .1em;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    font-size: .86em;
+    color: #f1d3ae;
+}
+.footer-sub.pt-club-text { margin: 0 0 10px; max-width: 58ch; font-size: 14.5px; line-height: 1.65; color: #cbbcb8; }
+.pt-club-offer {
+    margin: 14px 0 16px;
+    font-family: 'Cormorant Garamond', var(--font-display);
+    font-style: italic;
+    font-weight: 500;
+    font-size: 21px;
+    line-height: 1.3;
+    color: #f6e2c8;
+}
+.pt-club-fine { margin: 12px 0 0; font-size: 12px; line-height: 1.55; color: #a8979b; }
+@media (min-width: 992px) {
+    // A full-width band across the top of the footer: the invitation on the left, the signup on the right
+    .main-footer .pt-club {
+        order: 0;
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+        column-gap: unquote("clamp(40px, 6vw, 110px)");
+        align-items: center;
+        padding-bottom: 48px;
+        border-bottom: 1px solid rgba(255, 225, 200, .14);
+    }
+    .pt-club > .pt-slot { grid-column: 1; grid-row: 1 / span 3; }
+    .pt-club > .pt-club-offer, .pt-club > .subscription-form, .pt-club > .pt-club-fine { grid-column: 2; }
+    .pt-club > .pt-club-offer { align-self: end; margin-top: 0; }
+    .pt-club > .pt-club-fine { align-self: start; }
+    .footer-heading.pt-club-title { font-size: 38px; }
+    .main-footer .footer-navigation { grid-column: 2 / -1; }
+}
+@media (max-width: 767px) {
+    .footer-heading.pt-club-title { font-size: 27px; }
+}
+
+// Newsletter: the longer button label wraps under the email field on small phones
+@media (max-width: 479px) {
+    .subscription-form { flex-wrap: wrap; gap: 6px; border-radius: var(--radius); }
+    .subscription-form .form-input { flex-basis: 100%; }
+    .subscription-form .button { flex: 1 1 100%; }
+}
+
+// ---------- Brand highlights: three facts, one row from tablets up ----------
+@media (min-width: 768px) {
+    .value-props--three .value-props-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+// ---------- Story band: two paragraphs ----------
+.story-text p { margin: 0 0 14px; }
+.story-text p:last-child { margin-bottom: 0; }
+@media (max-width: 767px) { .story-text { font-size: 16px; } }
+
+// ---------- Made to linger: what goes into every candle ----------
+.ingredients { padding-top: var(--space-section); }
+.ingredients-grid { display: grid; gap: 36px; }
+@media (min-width: 992px) {
+    .ingredients-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: unquote("clamp(48px, 6vw, 112px)"); align-items: start; }
+    .ingredients-intro { position: sticky; top: 112px; }
+}
+.ingredients-intro .section-title { margin-bottom: 0; }
+.ingredients-lead { margin: 22px 0 0; max-width: 46ch; font-size: var(--fs-lead); line-height: 1.65; color: var(--text); }
+.ingredients-sign {
+    position: relative;
+    margin: 30px 0 18px;
+    padding-top: 20px;
+    max-width: 46ch;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 19px;
+    line-height: 1.35;
+    color: var(--accent-dark);
+}
+// a short rule with a dot, like a wick
+.ingredients-sign::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 56px;
+    height: 1px;
+    background: var(--line-strong);
+}
+.ingredients-sign::after {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: 56px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px rgba(245, 166, 90, .6);
+}
+
+.ingredients-list { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line-strong); }
+.ingredient {
+    position: relative;
+    display: grid;
+    grid-template-columns: 58px minmax(0, 1fr) auto;
+    gap: 0 22px;
+    align-items: start;
+    padding: 28px 0 30px;
+}
+// hairline that draws across as the line lights
+.ingredient::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, var(--ink) 0, var(--line-strong) 38%, var(--line) 100%);
+    transform-origin: left;
+    transform: scaleX(0);
+    transition: transform 1.2s var(--ease-out) .12s;
+}
+.ingredient.is-visible::before { transform: none; }
+.ingredient-num {
+    padding-top: 2px;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 40px;
+    line-height: 1;
+    letter-spacing: -.03em;
+    color: rgba(200, 71, 79, .26);
+    transition: color .6s var(--ease-glow);
+}
+.ingredient:hover .ingredient-num { color: var(--accent); }
+.ingredient-icon {
+    grid-column: 3;
+    grid-row: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    color: var(--accent-dark);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    transition: box-shadow .8s var(--ease-out), color .4s, background-color .4s;
+}
+.ingredient.is-visible .ingredient-icon { box-shadow: inset 0 0 0 1px rgba(245, 166, 90, .55), 0 0 16px rgba(245, 166, 90, .28); }
+.ingredient:hover .ingredient-icon { color: #fff; background: var(--accent); }
+.ingredient-body { grid-column: 2; grid-row: 1; }
+.ingredient-body h3 {
+    margin: 4px 0 8px;
+    font-family: var(--font-display);
+    font-size: var(--fs-h3);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -.01em;
+    color: var(--ink);
+}
+.ingredient-body p { margin: 0; max-width: 58ch; font-size: 15.5px; line-height: 1.65; color: var(--text); }
+.ingredient-chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; padding: 0; }
+.ingredient-chips li {
+    padding: 6px 13px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--ink);
+}
+// the vessels line is the one with the most to show: a soft blush wash behind it
+.ingredient--vessels::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: 1px;
+    bottom: 0;
+    left: -18px;
+    right: -18px;
+    border-radius: var(--radius-card);
+    background: linear-gradient(120deg, var(--blush) 0%, rgba(251, 234, 230, 0) 75%);
+    opacity: .7;
+}
+.ingredients-list { position: relative; z-index: 0; }
+
+@media (max-width: 767px) {
+    .ingredients-grid { gap: 28px; }
+    .ingredient { grid-template-columns: 40px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 0 14px; padding: 24px 0 26px; }
+    .ingredient-num { font-size: 30px; }
+    // the icon tucks in under the number
+    .ingredient-icon { grid-column: 1; grid-row: 2; align-self: start; width: 34px; height: 34px; margin-top: 12px; }
+    .ingredient-icon svg { width: 17px; height: 17px; }
+    .ingredient-body { grid-row: 1 / span 2; }
+    .ingredient-body h3 { font-size: 20px; }
+    .ingredient-body p { font-size: 15px; }
+    .ingredient--vessels::after { left: -10px; right: -10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ingredient::before { transform: none; transition: none; }
+}
+
+// ---------- FAQ: links inside answers ----------
+.faq-answer a { color: var(--accent-dark); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.faq-answer a:hover { color: var(--ink); }
+
+// ---------- Free ground shipping notice (under the homepage hero, above the category grid) ----------
+// A slim cream band: the headline sits on one line on desktop, the small print under it in muted DM Sans.
+.pt-free-ship {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 14px var(--gutter, 20px);
+    text-align: center;
+    background: var(--cream);
+    border-top: 1px solid var(--line-strong);
+    border-bottom: 1px solid var(--line-strong);
+    color: var(--ink);
+    overflow-wrap: break-word;
+}
+.pt-free-ship-head {
+    margin: 0;
+    font-family: 'Bodoni Moda', 'Fraunces', Georgia, serif;
+    font-optical-sizing: auto;
+    font-weight: 500;
+    font-size: unquote("clamp(16px, calc(1rem + .45vw), 20px)");
+    line-height: 1.25;
+    letter-spacing: .005em;
+    color: var(--ink);
+}
+.pt-free-ship-head em {
+    font-style: italic;
+    font-weight: 500;
+    color: var(--accent-dark);
+}
+.pt-free-ship-note {
+    margin: 6px auto 0;
+    max-width: 760px;
+    font-family: 'DM Sans', var(--font-body);
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--muted);
+}
+// the category page keeps a little air between the band and the grid
+.catalog-page > .pt-free-ship {
+    margin: 0 0 unquote("clamp(24px, 3vw, 40px)");
+}
+@media (max-width: 767px) {
+    .pt-free-ship { padding: 12px var(--gutter, 16px); }
+    .pt-free-ship-note { font-size: 12px; }
+}

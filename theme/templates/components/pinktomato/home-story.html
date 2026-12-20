@@ -1,20 +1,24 @@
-{{!-- Story band: candle-lit panel with the brand story on the left and three cut-out candles on a lit
-      shelf on the right, with scent ingredients drifting around them (pinktomato-showcase.js).
-      Wording comes from the admin (Content → Homepage → Story band) through a hidden marker. --}}
-<section class="story-band container" data-pt-story>
+{{!-- Light it. Breathe. Stay a while. Candle-lit panel with the brand story on the left and three cut-out
+      candles on a lit shelf on the right, with scent ingredients drifting around them (pinktomato-showcase.js).
+      Wording is Theresa's. A widget saved in the pt_home_story region can still override it through a hidden
+      marker (data-pt-story-copy); its text then replaces both paragraphs. --}}
+<section class="story-band container" data-pt-story aria-labelledby="story-title">
     <div class="story-inner reveal" data-pt-reveal="0">
         <span class="story-glow" aria-hidden="true"></span>
         <span class="story-notes" aria-hidden="true" data-pt-story-notes></span>
         <div class="story-copy">
-            <p class="eyebrow" data-pt-story-eyebrow>Made to linger</p>
-            <h2 class="story-title" data-pt-story-title>Light it. Breathe. Stay a while.</h2>
-            <p class="story-text" data-pt-story-text>Every Pink Tomato candle is poured by hand in small batches in Watford City, North Dakota, with coconut soy wax and toxic-free fragrance, made to turn an ordinary evening into a slow one.</p>
+            <p class="eyebrow" data-pt-story-eyebrow>Hand-poured in North Dakota</p>
+            <h2 class="story-title" id="story-title" data-pt-story-title>Light it. Breathe. Stay a while.</h2>
+            <div class="story-text" data-pt-story-text>
+                <p>Every Pink Tomato candle is hand-poured in small batches in North Dakota using natural coconut-soy wax, carefully selected premium fragrance oils, and your choice of natural cotton or gently crackling wooden wicks.</p>
+                <p>Thoughtfully handcrafted to transform ordinary evenings into peaceful, comforting moments, our candles bring warmth, elegance, and simple luxury into your home.</p>
+            </div>
             <ul class="story-facts">
-                <li>{{> components/pinktomato/icon name="map-pin" size="18"}}<span><strong>Small batches</strong>poured by hand</span></li>
-                <li>{{> components/pinktomato/icon name="leaf" size="18"}}<span><strong>Coconut soy</strong>clean-burning wax</span></li>
-                <li>{{> components/pinktomato/icon name="flame" size="18"}}<span><strong>Wooden wicks</strong>a soft crackle</span></li>
+                <li>{{> components/pinktomato/icon name="hand-heart" size="18"}}<span><strong>Small batches</strong>hand-poured</span></li>
+                <li>{{> components/pinktomato/icon name="leaf" size="18"}}<span><strong>Coconut-soy</strong>natural wax</span></li>
+                <li>{{> components/pinktomato/icon name="flame" size="18"}}<span><strong>Cotton &amp; wooden</strong>natural wicks</span></li>
             </ul>
-            <a href="/shop-all/" class="button button-light"><span data-pt-story-button>Shop the collection</span> {{> components/pinktomato/icon name="arrow-right" size="16"}}</a>
+            <a href="/candles/" class="button button-light"><span data-pt-story-button>Shop the collection</span> {{> components/pinktomato/icon name="arrow-right" size="16"}}</a>
         </div>
         <div class="story-visual" aria-hidden="true">
             <span class="story-shelf"></span>

@@ -5,23 +5,26 @@ products:
         summary: 160
 ---
 {{!-- Homepage, in Theresa's order: 01 announcement bar and 02 menu (header), 03 candle hero,
-      04 quality highlights, 05 signature collections, 06 featured candles, 07 fragrance profiles,
-      08–11 wickless candles, car diffusers, reed diffusers, room sprays, 12 purpose, 13 our story,
-      14 reviews, 15 wholesale, then 16 newsletter and 17 footer (footer.html). --}}
+      04 brand highlights (three), 05 shop by collection, 06 featured candles, 07 Made to linger
+      (what goes into every candle), 08 offers, 09 Light it. Breathe. Stay a while. (story band),
+      10 fragrance profiles, 11 beyond candles (wickless candles, car diffusers, reed diffusers,
+      room sprays), 12 purpose, 13 our story, 14 reviews, 15 good to know (FAQ), 16 wholesale,
+      then 17 newsletter and 18 footer (footer.html). --}}
 {{#partial "hero"}}
     {{{region name="home_below_menu"}}}
 
     {{> components/pinktomato/home-showcase}}
 
+    {{#unless theme_settings.pt_hide_free_ship}}{{> components/pinktomato/free-shipping-note}}{{/unless}}
+
     <div class="pt-slot">
     {{{region name="pt_home_values"}}}
     <div class="pt-default">
-    <section class="value-props container" aria-label="What makes our products special" data-pt-light>
+    <section class="value-props value-props--three container" aria-label="What makes our products special" data-pt-light>
         <ul class="value-props-list">
-            <li class="reveal value-prop" data-pt-reveal="0"><span class="value-prop-icon">{{> components/pinktomato/icon name="leaf" size="24"}}</span><div><h3>Natural coconut-soy wax</h3><p>A thoughtfully selected wax blend.</p></div></li>
-            <li class="reveal value-prop" data-pt-reveal="90"><span class="value-prop-icon">{{> components/pinktomato/icon name="flame" size="24"}}</span><div><h3>Natural cotton &amp; wooden wicks</h3><p>A warm glow and a comforting crackle.</p></div></li>
-            <li class="reveal value-prop" data-pt-reveal="180"><span class="value-prop-icon">{{> components/pinktomato/icon name="map-pin" size="24"}}</span><div><h3>Handcrafted in North Dakota</h3><p>Individually crafted with care.</p></div></li>
-            <li class="reveal value-prop" data-pt-reveal="270"><span class="value-prop-icon">{{> components/pinktomato/icon name="hand-heart" size="24"}}</span><div><h3>Handcrafted with purpose</h3><p>Every purchase helps support our mission.</p></div></li>
+            <li class="reveal value-prop" data-pt-reveal="0"><span class="value-prop-icon">{{> components/pinktomato/icon name="map-pin" size="24"}}</span><div><h3>Handcrafted in North Dakota</h3><p>Individually crafted with care.</p></div></li>
+            <li class="reveal value-prop" data-pt-reveal="90"><span class="value-prop-icon">{{> components/pinktomato/icon name="leaf" size="24"}}</span><div><h3>Natural Coconut-Soy Wax</h3><p>A thoughtfully selected wax blend.</p></div></li>
+            <li class="reveal value-prop" data-pt-reveal="180"><span class="value-prop-icon">{{> components/pinktomato/icon name="hand-heart" size="24"}}</span><div><h3>Handcrafted with Purpose</h3><p>Every purchase helps support our mission.</p></div></li>
         </ul>
     </section>
     </div>
@@ -52,8 +55,14 @@ products:
     </section>
     {{{region name="home_below_new_products"}}}
 
+    {{!-- Made to linger: what goes into every candle (lead + six ingredients). --}}
+    {{> components/pinktomato/home-ingredients}}
+
     {{!-- Offers from Content > Promotions (filled in by pinktomato-promos.js). --}}
     <section class="promo-section container" aria-label="Offers" data-pt-promos-home hidden></section>
+
+    {{!-- Light it. Breathe. Stay a while. --}}
+    {{> components/pinktomato/home-story}}
 
     {{> components/pinktomato/home-profiles}}
 
@@ -64,6 +73,8 @@ products:
     {{> components/pinktomato/home-about}}
 
     {{> components/pinktomato/home-reviews}}
+
+    {{> components/pinktomato/home-faq}}
 
     {{> components/pinktomato/home-wholesale}}
 {{/partial}}

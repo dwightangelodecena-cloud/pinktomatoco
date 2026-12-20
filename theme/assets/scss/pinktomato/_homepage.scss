@@ -11,11 +11,12 @@
   --espresso: #503831;
 }
 
-/* ---------- Menu: eight items and the Candles dropdown ---------- */
+/* ---------- Menu: the Signature Candles mega panel (collections, fragrance, wick) ---------- */
 .mega-title { margin: 14px 0 6px; padding: 0 18px; font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--gold-deep); }
 .mega ul { list-style: none; margin: 0; padding: 0; }
 .mega-two { columns: 2; column-gap: 8px; }
 .mega-two li { break-inside: avoid; }
+.mega-title--next { margin-top: 18px; }
 .mega-all { display: inline-flex; align-items: center; gap: 6px; margin: 10px 0 4px; padding: 6px 18px; font-weight: 700; color: var(--accent-dark); }
 .mega-all svg { transition: transform .3s var(--ease); }
 .mega-all:hover svg { transform: translateX(3px); }
@@ -29,8 +30,8 @@
   .has-mega { position: static; }
   .has-mega::after { display: none; }
   .dropdown.mega {
-    left: 50%; top: calc(100% - 4px); width: 900px; max-width: calc(100vw - 48px);
-    display: grid; grid-template-columns: 1fr 1.45fr 1.45fr; gap: 4px 26px; padding: 22px 24px 18px;
+    left: 50%; top: calc(100% - 4px); width: 760px; max-width: calc(100vw - 48px);
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 26px; padding: 22px 24px 18px;
     border-radius: 20px; transform: translate(-50%, 10px) scale(.985); transform-origin: top center;
     background: linear-gradient(180deg, #fff, var(--ivory));
   }
@@ -40,6 +41,7 @@
   .mega-col { min-width: 0; }
   .mega-col + .mega-col { border-left: 1px solid var(--line); padding-left: 22px; }
   .mega-title { margin: 0 0 8px; padding: 0 10px; }
+  .mega-title--next { margin-top: 20px; }
   .mega a { padding: 7px 10px; font-size: 14px; }
   .mega-all { padding: 6px 10px; margin-top: 14px; font-size: 14px; color: var(--accent-dark); }
   .mega-all:hover { background: none; }
@@ -236,6 +238,7 @@
 .purpose-places li { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--espresso); background: rgba(255, 255, 255, .7); }
 .purpose-places svg { color: var(--dusty-rose); }
 .purpose-motto { margin: 6px 0 0; font-family: var(--font-display); font-style: italic; font-size: clamp(18px, 1.7vw, 22px); color: var(--dusty-rose); }
+.purpose-link { display: flex; width: fit-content; margin: 26px auto 0; }
 
 /* ---------- 13 Our story ---------- */
 .about { scroll-margin-top: 90px; }

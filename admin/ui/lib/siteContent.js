@@ -21,10 +21,9 @@ export const DEFAULT_CONTENT = {
     heroSlides: [],
     showValueProps: true,
     valueProps: [
-      { title: 'Natural coconut-soy wax', text: 'A thoughtfully selected wax blend.' },
-      { title: 'Natural cotton & wooden wicks', text: 'A warm glow and a comforting crackle.' },
       { title: 'Handcrafted in North Dakota', text: 'Individually crafted with care.' },
-      { title: 'Handcrafted with purpose', text: 'Every purchase helps support our mission.' },
+      { title: 'Natural Coconut-Soy Wax', text: 'A thoughtfully selected wax blend.' },
+      { title: 'Handcrafted with Purpose', text: 'Every purchase helps support our mission.' },
     ],
     productsEyebrow: 'Featured candles',
     productsTitle: 'Our most-loved scents',
@@ -59,9 +58,9 @@ Please also note that the shipping rates for many items we sell are weight-based
     intro: '',
   },
   footer: {
-    heading: 'Be part of the Pink Tomato family',
-    text: 'Be the first to discover new fragrances, exclusive offers, seasonal collections and exciting updates.',
-    address: 'Watford City, ND, United States, 5884',
+    heading: 'Join the Pink Tomato Club',
+    text: 'Be part of our fragrance-loving community. Discover new candle collections, exclusive offers, seasonal fragrances, special promotions, and inspiring stories about how your purchases help make a difference.',
+    address: 'North Dakota, United States',
     copyright: 'Pink Tomato Enterprises',
   },
   // Promotions: a section on the homepage and a strip on every product page. Each offer can be switched

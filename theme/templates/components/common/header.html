@@ -39,76 +39,98 @@
             <span class="toggle-icon" data-pt-icon-close hidden>{{> components/pinktomato/icon name="close" size="20"}}</span>
         </button>
 
-        <a href="{{urls.home}}" class="nav-logo" aria-label="Pink Tomato home" aria-hidden="true" tabindex="-1" data-pt-nav-logo>
-            <img src="{{cdn 'img/pinktomato-logo.webp'}}" alt="">
+        <a href="{{urls.home}}" class="nav-logo lockup lockup--nav" aria-label="Pink Tomato Artisan Co. by Len Parent — home" aria-hidden="true" tabindex="-1" data-pt-nav-logo>
+            {{> components/pinktomato/brand-lockup}}
         </a>
 
         <nav class="main-menu" aria-label="Main" data-pt-menu>
             <ul class="main-menu-list">
-                {{!-- Candles first. The dropdown shops by wick, fragrance profile, and vessel & size.
-                      Links point at the store's categories (Products → Product Categories); if one is
-                      renamed, update its link here. --}}
+                {{!-- Links follow the store's categories (Products → Product Categories); if a category's
+                      address changes, update it here. Home, The Pink Tomato Club, Giving Back Together and
+                      Contact Us are in the phone menu only (no room on the desktop row); the footer has them too. --}}
+                <li class="mobile-only" style="--i: 0"><a class="main-menu-link" href="/" data-pt-nav-home><span>Home</span></a></li>
                 <li class="has-dropdown has-mega" style="--i: 1" data-pt-shop>
                     <button type="button" class="main-menu-link" aria-expanded="false">
-                        <span>Candles</span> {{> components/pinktomato/icon name="chevron" size="14"}}
+                        <span>Signature Candles</span> {{> components/pinktomato/icon name="chevron" size="14"}}
                     </button>
                     <div class="dropdown mega">
                         <div class="mega-col">
-                            <p class="mega-title">By wick</p>
+                            <p class="mega-title">Collections</p>
                             <ul>
-                                <li><a href="/wooden-wick-collection/" data-pt-nav>Wooden wick candles</a></li>
-                                <li><a href="/cotton-wick-collection/" data-pt-nav>Cotton wick candles</a></li>
-                                <li><a href="/decorative-embed-candles/" data-pt-nav>Decorative embed candles</a></li>
+                                <li><a href="/candles/classic-candle-collection/" data-pt-nav>Classic</a></li>
+                                <li><a href="/candles/signature-luxe-collection/" data-pt-nav>Signature Luxe</a></li>
+                                <li><a href="/cotton-wick-collection/libbey-vibe-vessel-collection/" data-pt-nav>Vibe</a></li>
+                                <li><a href="/cotton-wick-collection/mug-candles/" data-pt-nav>Artisan Mug</a></li>
+                                <li><a href="/cotton-wick-collection/1-pint-candle-collection/" data-pt-nav>Heritage Pint</a></li>
+                                <li><a href="/decorative-embed-candles/" data-pt-nav>Decorative</a></li>
                             </ul>
                             <a class="mega-all" href="/candles/" data-pt-nav>Shop all candles {{> components/pinktomato/icon name="arrow-right" size="14"}}</a>
                         </div>
-                        <div class="mega-col mega-col--wide">
-                            <p class="mega-title">By fragrance</p>
-                            <ul class="mega-two">
-                                <li><a href="/floral-botanical/" data-pt-nav>Floral &amp; botanical</a></li>
-                                <li><a href="/fruity-floral/" data-pt-nav>Fruity &amp; floral</a></li>
-                                <li><a href="/clean-fresh/" data-pt-nav>Clean &amp; fresh</a></li>
-                                <li><a href="/fresh-aquatic/" data-pt-nav>Fresh &amp; aquatic</a></li>
-                                <li><a href="/fruity-tropical/" data-pt-nav>Fruity &amp; tropical</a></li>
-                                <li><a href="/herbal-green/" data-pt-nav>Herbal &amp; green</a></li>
-                                <li><a href="/gourmand-bakery/" data-pt-nav>Gourmand &amp; bakery</a></li>
-                                <li><a href="/creamy-milky/" data-pt-nav>Creamy &amp; milky</a></li>
-                                <li><a href="/woody-earth/" data-pt-nav>Woody &amp; earthy</a></li>
-                                <li><a href="/smoky-amber/" data-pt-nav>Smoky &amp; amber</a></li>
-                                <li><a href="/seasonal-spiced/" data-pt-nav>Seasonal &amp; spiced</a></li>
+                        <div class="mega-col">
+                            <p class="mega-title">Shop by Fragrance</p>
+                            <ul>
+                                <li><a href="/floral-botanical/" data-pt-nav>Floral &amp; Romantic</a></li>
+                                <li><a href="/woody-earth/" data-pt-nav>Woody &amp; Amber</a></li>
+                                <li><a href="/fresh-aquatic/" data-pt-nav>Fresh &amp; Aquatic</a></li>
+                                <li><a href="/gourmand-bakery/" data-pt-nav>Gourmand &amp; Sweet</a></li>
+                                <li><a href="/fruity-tropical/" data-pt-nav>Fruity &amp; Tropical</a></li>
+                                <li><a href="/herbal-green/" data-pt-nav>Herbal &amp; Tea</a></li>
+                                <li><a href="/seasonal-spiced/" data-pt-nav>Seasonal &amp; Holiday</a></li>
                             </ul>
+                            <a class="mega-all" href="/shop-by-fragrance/" data-pt-nav>All fragrances {{> components/pinktomato/icon name="arrow-right" size="14"}}</a>
                         </div>
-                        <div class="mega-col mega-col--wide">
-                            <p class="mega-title">By vessel &amp; size</p>
-                            <ul class="mega-two">
-                                <li><a href="/wooden-wick-collection/1-0z-sampler/" data-pt-nav>1 oz sampler</a></li>
-                                <li><a href="/wooden-wick-collection/8-oz-straight-sided-vessels/" data-pt-nav>8 oz straight-sided</a></li>
-                                <li><a href="/cotton-wick-collection/libbey-vibe-vessel-collection/" data-pt-nav>8 oz Libbey Vibe</a></li>
-                                <li><a href="/cotton-wick-collection/9-oz-reflective-lid-collections/" data-pt-nav>9 oz gold lid</a></li>
-                                <li><a href="/cotton-wick-collection/10-oz-silver-matte-lid-collection/" data-pt-nav>10 oz silver lid</a></li>
-                                <li><a href="/wooden-wick-collection/11-oz-wide-mouthed-candle-vessel-collection/" data-pt-nav>11 oz wide-mouthed</a></li>
-                                <li><a href="/wooden-wick-collection/13-oz-aura-vessels-collections/" data-pt-nav>13 oz Aura vessel</a></li>
-                                <li><a href="/cotton-wick-collection/13-oz-wooden-lids/" data-pt-nav>13 oz wooden lid</a></li>
-                                <li><a href="/cotton-wick-collection/mug-candles/" data-pt-nav>16 oz mug</a></li>
-                                <li><a href="/cotton-wick-collection/1-pint-candle-collection/" data-pt-nav>1 pint</a></li>
+                        <div class="mega-col">
+                            <p class="mega-title">Shop by Wick</p>
+                            <ul>
+                                <li><a href="/cotton-wick-collection/" data-pt-nav>Natural Cotton</a></li>
+                                <li><a href="/wooden-wick-collection/" data-pt-nav>Wooden</a></li>
+                                <li><a href="/double-cotton-wick-candles/" data-pt-nav>Double Cotton</a></li>
+                            </ul>
+                            <p class="mega-title mega-title--next">Flameless</p>
+                            <ul>
+                                <li><a href="/wax-melts/" data-pt-nav>Wax Melts</a></li>
                             </ul>
                         </div>
                     </div>
                 </li>
-                {{!-- data-pt-match: when the store has a visible category with this name, the link goes there
-                      (pinktomato-layout.js). Until then it goes to the matching homepage section. --}}
-                <li style="--i: 2"><a class="main-menu-link" href="/pink-tomato-wickless-candles/" data-pt-nav data-pt-match="wickless"><span>Wickless Candles</span></a></li>
-                <li style="--i: 3"><a class="main-menu-link" href="/car-diffusers/" data-pt-nav data-pt-match="car diffuser"><span>Car Diffusers</span></a></li>
-                <li style="--i: 4"><a class="main-menu-link" href="/#reed-diffusers" data-pt-nav data-pt-match="reed"><span>Reed Diffusers</span></a></li>
-                <li style="--i: 5"><a class="main-menu-link" href="/#room-sprays" data-pt-nav data-pt-match="room spray"><span>Room Sprays</span></a></li>
+                <li class="has-dropdown" style="--i: 2">
+                    <button type="button" class="main-menu-link" aria-expanded="false">
+                        <span><span class="mobile-only">Artisan </span>Car Diffusers</span> {{> components/pinktomato/icon name="chevron" size="14"}}
+                    </button>
+                    <ul class="dropdown">
+                        <li><a href="/car-diffusers/shop-all-fragrances/" data-pt-nav>Shop All Fragrances</a></li>
+                        <li><a href="/car-diffusers/floral-romantic/" data-pt-nav>Floral &amp; Romantic</a></li>
+                        <li><a href="/car-diffusers/woody-amber/" data-pt-nav>Woody &amp; Amber</a></li>
+                        <li><a href="/car-diffusers/tropical-exotic/" data-pt-nav>Tropical &amp; Exotic</a></li>
+                        <li><a href="/car-diffusers/fresh-botanical/" data-pt-nav>Fresh &amp; Botanical</a></li>
+                        <li><a href="/car-diffusers/fruity-warm/" data-pt-nav>Fruity &amp; Warm</a></li>
+                    </ul>
+                </li>
+                <li style="--i: 3"><a class="main-menu-link" href="/wickless/" data-pt-nav><span>Wickless<span class="mobile-only"> Candles</span></span></a></li>
+                {{!-- Not for sale yet, so no store category: Reed Diffusers and Room Sprays go to their homepage
+                      "coming soon" cards, Gift Sets & Bundles to the contact form. data-pt-match
+                      (pinktomato-layout.js) moves a link to the store category of that name once one exists. --}}
+                <li class="has-dropdown" style="--i: 4">
+                    <button type="button" class="main-menu-link" aria-expanded="false">
+                        <span>Coming Soon</span> {{> components/pinktomato/icon name="chevron" size="14"}}
+                    </button>
+                    <ul class="dropdown dropdown--soon">
+                        <li><a href="/#reed-diffusers" data-pt-nav data-pt-match="reed">Reed Diffusers</a></li>
+                        <li><a href="/#room-sprays" data-pt-nav data-pt-match="room spray">Room Sprays</a></li>
+                        <li><a href="/contact-us/" data-pt-match="gift set">Gift Sets &amp; Bundles</a></li>
+                    </ul>
+                </li>
+                <li class="mobile-only" style="--i: 5"><a class="main-menu-link" href="/#club"><span>The Pink Tomato Club</span></a></li>
                 <li style="--i: 6"><a class="main-menu-link" href="/#wholesale" data-pt-nav><span>Wholesale</span></a></li>
                 <li style="--i: 7"><a class="main-menu-link" href="/#our-story" data-pt-nav><span>Our Story</span></a></li>
+                <li class="mobile-only" style="--i: 8"><a class="main-menu-link" href="/#our-purpose"><span>Giving Back Together</span></a></li>
+                <li class="mobile-only" style="--i: 9"><a class="main-menu-link" href="/contact-us/" data-pt-nav><span>Contact Us</span></a></li>
                 {{#if customer}}
-                    <li class="mobile-only" style="--i: 8" hidden data-pt-admin-link><a class="main-menu-link" href="#"><span>Admin dashboard</span></a></li>
-                    <li class="mobile-only" style="--i: 8"><a class="main-menu-link" href="{{urls.account.index}}"><span>My account</span></a></li>
-                    <li class="mobile-only" style="--i: 9"><a class="main-menu-link" href="{{urls.auth.logout}}"><span>Log out</span></a></li>
+                    <li class="mobile-only" style="--i: 10" hidden data-pt-admin-link><a class="main-menu-link" href="#"><span>Admin dashboard</span></a></li>
+                    <li class="mobile-only" style="--i: 10"><a class="main-menu-link" href="{{urls.account.index}}"><span>My account</span></a></li>
+                    <li class="mobile-only" style="--i: 11"><a class="main-menu-link" href="{{urls.auth.logout}}"><span>Log out</span></a></li>
                 {{else}}
-                    <li class="mobile-only" style="--i: 8"><a class="main-menu-link" href="{{urls.auth.login}}?from=index.php"><span>Log in</span></a></li>
+                    <li class="mobile-only" style="--i: 10"><a class="main-menu-link" href="{{urls.auth.login}}?from=index.php"><span>Log in</span></a></li>
                 {{/if}}
             </ul>
             <template data-pt-categories>{{#each categories}}<a href="{{url}}">{{name}}</a>{{/each}}</template>
@@ -146,8 +168,8 @@
 </header>
 
 <div class="header-logo">
-    <a href="{{urls.home}}" class="logo">
-        <img src="{{cdn 'img/pinktomato-logo.webp'}}" alt="Pink Tomato Candle &amp; Bath Co. by Len Parent Style" class="logo-image">
+    <a href="{{urls.home}}" class="logo lockup lockup--large" aria-label="Pink Tomato Artisan Co. by Len Parent — home">
+        {{> components/pinktomato/brand-lockup}}
     </a>
 </div>
 {{{region name="header_bottom--global"}}}

@@ -476,12 +476,13 @@ body { font-synthesis: none; font-optical-sizing: auto; }
 .size-pill small { font-size: 10px; font-weight: 600; text-decoration: none; }
 .size-pill:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 // Trust badges under Add To Cart.
-.product-trust { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 16px 0 0; padding: 0; }
+.product-trust { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 16px 0 0; padding: 0; }
 .product-trust li { display: flex; align-items: center; gap: 8px; padding: 10px; border-radius: 14px; background: rgba(255, 255, 255, .6); border: 1px solid var(--line); font-size: 12px; line-height: 1.3; color: var(--text); }
 .product-trust svg { flex: none; padding: 6px; width: 28px; height: 28px; border-radius: 9px; color: #fff; background: var(--accent); }
 // Quick view details get the same card feel.
 #modal .quick-view .product-details { padding: 6px 4px; }
 #modal .product-title { font-size: 30px; }
+@media (max-width: 599px) { .product-trust { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 480px) { .product-trust li { flex-direction: column; text-align: center; } }
 
 // ======================================================================

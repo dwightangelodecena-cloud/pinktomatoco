@@ -173,7 +173,7 @@ export function storyText(text) {
     }
     out = out.trim();
     if (out.length > 190) out = `${out.slice(0, 180).replace(/\s+\S*$/, '')}…`;
-    return out || 'Hand-poured in small batches with coconut soy wax and toxic-free fragrance.';
+    return out || 'Hand-poured in small batches with natural coconut-soy wax and carefully selected premium fragrance oils.';
 }
 
 

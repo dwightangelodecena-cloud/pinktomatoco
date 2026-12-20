@@ -10,14 +10,19 @@
     </div>
 {{/if}}
 <footer class="main-footer" role="contentinfo">
-    <section class="footer-site-subscribe">
+    {{!-- The Pink Tomato Club: the newsletter signup. id="club" so links to /#club land here.
+          To hide the welcome-gift line (e.g. until the coupon is ready): .pt-club-offer { display: none; } --}}
+    <section class="footer-site-subscribe pt-club" id="club" aria-labelledby="pt-club-title">
         <div class="pt-slot">
             {{{region name="pt_footer_newsletter--global"}}}
             <div class="pt-default">
-                <h2 class="footer-heading">Be part of the Pink Tomato family</h2>
-                <p class="footer-sub">Be the first to discover new fragrances, exclusive offers, seasonal collections and exciting updates.</p>
+                <p class="pt-club-eyebrow">Your Invitation to Everyday Luxury</p>
+                <h2 class="footer-heading pt-club-title" id="pt-club-title">Welcome to The Pink Tomato <span class="pt-club-word">Club</span></h2>
+                <p class="footer-sub pt-club-text">Become part of our fragrance-loving community and enjoy exclusive privileges, thoughtfully curated offers and early access to our newest handcrafted collections.</p>
+                <p class="footer-sub pt-club-text">Enjoy complimentary membership, exclusive promotions, monthly fragrance updates and occasional special surprises.</p>
             </div>
         </div>
+        <p class="pt-club-offer">Join today and receive 10% off your first eligible purchase as our welcome gift.</p>
         {{#if settings.show_newsletter_box}}
             <form class="subscription-form" action="{{urls.subscribe.action}}" method="post">
                 <input type="hidden" name="action" value="subscribe">
@@ -25,18 +30,20 @@
                 <input type="hidden" name="check" value="1">
                 <label class="sr-only" for="nl_email">{{lang 'common.email_address'}}</label>
                 <input class="form-input" id="nl_email" name="nl_email" type="email" autocomplete="email" required placeholder="Your email address" value="{{customer.email}}">
-                <button class="button button-primary" type="submit">Subscribe</button>
+                <button class="button button-primary" type="submit">Join The Club</button>
             </form>
         {{/if}}
+        <p class="pt-club-fine">Complimentary membership. No annual fees. By subscribing, you agree to receive marketing emails. Unsubscribe anytime.</p>
     </section>
 
     <section class="footer-branding">
-        <a href="{{urls.home}}" class="logo">
-            <img src="{{cdn 'img/pinktomato-logo.webp'}}" alt="Pink Tomato Candle &amp; Bath Co. by Len Parent Style" class="footer-logo-image">
+        <a href="{{urls.home}}" class="logo lockup lockup--footer" aria-label="Pink Tomato Artisan Co. by Len Parent — home">
+            {{> components/pinktomato/brand-lockup}}
         </a>
+        <p class="footer-tagline">Simple Luxury. Handcrafted With Purpose.</p>
         <div class="pt-slot">
             {{{region name="pt_footer_address--global"}}}
-            <div class="pt-default"><address>Watford City, ND, United States, 5884</address></div>
+            <div class="pt-default"><address>North Dakota, United States</address></div>
         </div>
     </section>
 
@@ -45,21 +52,22 @@
             <li class="footer-menu-header">Pages</li>
             <li><a href="/shipping-returns/">Shipping &amp; Returns</a></li>
             <li><a href="/contact-us/">Contact Us</a></li>
+            <li><a href="/#our-purpose">Giving Back Together</a></li>
             <li><a href="/blog/">Blog</a></li>
             <li><a href="/terms-of-use/">Terms of Use</a></li>
             <li><a href="/privacy-policy/">Privacy Policy</a></li>
             <li><a href="{{urls.sitemap}}">Sitemap</a></li>
         </ul>
         <ul class="footer-menu">
-            {{!-- A short, fixed list; the full category list lives in the Candles menu. --}}
+            {{!-- A short, fixed list of store categories; the full list lives in the header menus. --}}
             <li class="footer-menu-header">Shop</li>
             <li><a href="/shop-all/">Shop all</a></li>
-            <li><a href="/wooden-wick-collection/">Wooden wick candles</a></li>
-            <li><a href="/cotton-wick-collection/">Cotton wick candles</a></li>
-            <li><a href="/decorative-embed-candles/">Decorative embed candles</a></li>
-            {{#each categories}}{{#if name '===' 'Wax Melts'}}<li><a href="{{url}}">Wax melts</a></li>{{/if}}{{/each}}
-            <li><a href="/car-diffusers/">Car diffusers</a></li>
-            <li><a href="/#fragrance-profiles">Shop by scent</a></li>
+            <li><a href="/candles/">Signature Candles</a></li>
+            <li><a href="/car-diffusers/">Car Diffusers</a></li>
+            <li><a href="/wickless/">Wickless Candles</a></li>
+            <li><a href="/wax-melts/">Wax Melts</a></li>
+            <li><a href="/shop-by-fragrance/">Shop by Fragrance</a></li>
+            <li><a href="#club">The Pink Tomato Club</a></li>
         </ul>
         <ul class="footer-menu">
             <li class="footer-menu-header">Account</li>
