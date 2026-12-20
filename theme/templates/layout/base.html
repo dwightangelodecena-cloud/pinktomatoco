@@ -7,7 +7,7 @@
         {{{ head.config }}}
         {{#block "head"}} {{/block}}
 
-        <link href="{{{ head.favicon }}}" rel="shortcut icon">
+        {{> components/pinktomato/favicon-links}}
         <meta name="viewport" content="width=device-width, initial-scale=1">
         {{!-- Cinematic page changes: the page fades through a warm blur, and a clicked product photo grows
               into the product page photo (pinktomato-cinema.js names it). Browsers without support ignore it. --}}

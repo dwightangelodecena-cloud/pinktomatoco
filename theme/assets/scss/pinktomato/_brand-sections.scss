@@ -91,40 +91,40 @@
 @media (prefers-reduced-motion: reduce) { .lockup-name { transition: none; } }
 
 // Nav bar. Phones: centred between the menu button and the search / cart icons.
-.nav-logo.lockup { --lk-name: 21px; --lk-sub: 6.6px; --lk-sig: 20px; }
+.nav-logo.lockup { --lk-name: 19px; --lk-sub: 6.2px; --lk-sig: 29px; }
 // Very narrow phones: the signature line stays in the footer only.
 @media (max-width: 339px) {
     .nav-logo.lockup .lockup-by { display: none; }
 }
 @media (min-width: 992px) {
-    .nav-logo.lockup { --lk-name: 30px; --lk-sub: 8.8px; --lk-sig: 26px; transform-origin: left center; }
+    .nav-logo.lockup { --lk-name: 25px; --lk-sub: 7.8px; --lk-sig: 36px; transform-origin: left center; }
     .nav-logo.lockup.is-visible { width: auto; margin-right: 26px; overflow: visible; }
     // the bar shrinks from 76px to 64px on scroll; the lockup shrinks with it
     .is-scrolled .nav-logo.lockup.is-visible { transform: scale(.8); }
 }
 @media (min-width: 992px) and (max-width: 1279px) {
-    .nav-logo.lockup { --lk-name: 26px; --lk-sub: 7.6px; --lk-sig: 23px; }
+    .nav-logo.lockup { --lk-name: 23.5px; --lk-sub: 7.2px; --lk-sig: 33px; }
     .nav-logo.lockup.is-visible { margin-right: 12px; }
 }
 // 992–1099: the tightest desktop width
 @media (min-width: 992px) and (max-width: 1099px) {
-    .nav-logo.lockup { --lk-name: 22px; --lk-sub: 6.6px; --lk-sig: 21px; }
+    .nav-logo.lockup { --lk-name: 20px; --lk-sub: 6.3px; --lk-sig: 30px; }
     .nav-logo.lockup.is-visible { margin-right: 6px; }
     .main-menu-list > li > .main-menu-link { padding-left: 6px; padding-right: 6px; }
     .header-tools { margin-left: 10px; }
 }
 
 // The big centred block (hidden on every page today, kept styled in case it comes back)
-.header-logo .logo.lockup { display: inline-flex; --lk-name: 44px; --lk-sub: 11px; --lk-sig: 40px; }
+.header-logo .logo.lockup { display: inline-flex; --lk-name: 40px; --lk-sub: 10.4px; --lk-sig: 58px; }
 @media (min-width: 768px) {
-    .header-logo .logo.lockup { --lk-name: 60px; --lk-sub: 13.5px; --lk-sig: 52px; }
+    .header-logo .logo.lockup { --lk-name: 54px; --lk-sub: 12.6px; --lk-sig: 74px; }
 }
 
 // Footer: a grander lockup in warm ivory, champagne and cream on the dark footer, the tagline under it
 .footer-branding .logo.lockup {
-    --lk-name: 42px;
-    --lk-sub: 11.4px;
-    --lk-sig: 50px;
+    --lk-name: 38px;
+    --lk-sub: 10.8px;
+    --lk-sig: 70px;
     --lk-name-color: #fbf3e6;
     --lk-sub-color: #e3c39b;
     --lk-by-color: #cdb9a8;
@@ -135,7 +135,7 @@
     background: none;
 }
 @media (min-width: 992px) {
-    .footer-branding .logo.lockup { --lk-name: 48px; --lk-sub: 12.6px; --lk-sig: 58px; }
+    .footer-branding .logo.lockup { --lk-name: 44px; --lk-sub: 11.8px; --lk-sig: 82px; }
 }
 .footer-branding .logo.lockup:hover { transform: none; }
 .footer-branding .lockup:hover .lockup-name { color: var(--ember-hot); }
