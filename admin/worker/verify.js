@@ -109,7 +109,7 @@ function emailHtml(code, purpose) {
   return `<!doctype html><html><body style="margin:0;background:#f7efea;padding:32px 12px;font-family:Helvetica,Arial,sans-serif;color:#5c4f53">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center">
 <table role="presentation" width="100%" style="max-width:480px;background:#ffffff;border-radius:24px;padding:36px 28px" cellspacing="0" cellpadding="0">
-<tr><td align="center" style="font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#a83a42">Pink Tomato Candle &amp; Bath Co.</td></tr>
+<tr><td align="center" style="font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#a83a42">Pink Tomato Artisan Co.</td></tr>
 <tr><td align="center" style="padding:14px 0 6px;font:500 26px Georgia,serif;color:#2b2024">Your code</td></tr>
 <tr><td align="center" style="padding-bottom:22px;font-size:15px;line-height:1.5">${line}</td></tr>
 <tr><td align="center"><table role="presentation" cellspacing="0" cellpadding="0"><tr>${digits}</tr></table></td></tr>
