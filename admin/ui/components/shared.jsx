@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useSlidePill } from '../lib/slidePill.js';
 import { ChevronDown, SearchIcon } from '../Icons.jsx';
 
@@ -110,6 +111,27 @@ export function Filter({ options, value, onChange, label }) {
       ))}
     </div>
   );
+}
+
+// A short message at the bottom of the screen after an action ("Review hidden"), gone after a few seconds.
+// Returns [the element to render, show(text, tone)]; tone is 'success' or 'error'.
+export function useToast() {
+  const [toast, setToast] = useState(null);
+  const timer = useRef(null);
+  const show = useCallback((text, tone = 'success') => {
+    clearTimeout(timer.current);
+    setToast({ text, tone, key: Date.now() });
+    timer.current = setTimeout(() => setToast(null), tone === 'error' ? 6000 : 3500);
+  }, []);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  // The region is always there, so screen readers announce each new message.
+  const element = createPortal(
+    <div className="admin-toast-region" role="status" aria-live="polite">
+      {toast && <p key={toast.key} className={`admin-toast is-${toast.tone}`}>{toast.text}</p>}
+    </div>,
+    document.body
+  );
+  return [element, show];
 }
 
 export const Empty = ({ children }) => <p className="admin-empty">{children}</p>;

@@ -27,7 +27,7 @@ function App() {
   if (state.status !== 'ready') {
     return (
       <div className="admin-gate">
-        <img src="/logo.webp" alt="Pink Tomato" />
+        <img src="/logo-lockup.png" alt="Pink Tomato Artisan Co. by Len Parent" />
         <h1>Pink Tomato admin</h1>
         <p>
           {state.status === 'error'

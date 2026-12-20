@@ -22,7 +22,11 @@ export const ORDER_FILTERS = [
 
 export const STORE_URL = 'https://pinktomatoco.com';
 
-export const getCounts = () => api('/api/counts');
+// Badges and Dashboard figures. Reviews waiting for approval are counted from the reviews themselves.
+export async function getCounts() {
+  const [counts, reviews] = await Promise.all([api('/api/counts'), recentReviews().catch(() => null)]);
+  return { ...counts, waitingReviews: reviews ? reviews.filter((r) => r.status === 'pending').length : 0 };
+}
 
 // One page of orders (25), newest first. Items and delivery load when an order is opened.
 export const getOrderPage = (page = 1) => api(`/api/orders?page=${page}`);
@@ -62,9 +66,31 @@ export const saveTaxRate = (rate) => api('/api/tax', { action: 'save', rate });
 export const deleteTaxRate = (id) => api('/api/tax', { action: 'delete', id });
 export const CONTROL_PANEL = 'https://store-v7sdscf7vw.mybigcommerce.com/manage';
 
-export const getAdminReviews = () => api('/api/reviews');
-export const setReviewApproved = (review, approved) => api('/api/reviews', { action: 'approve', productId: review.product_id, id: review.id, approved });
-export const deleteReview = (review) => api('/api/reviews', { action: 'delete', productId: review.product_id, id: review.id });
+// Every review on every product, newest first. The Worker answers one slice of the catalog at a time
+// (its limit of calls to BigCommerce), so the first slice says how many more to ask for at once.
+async function loadAllReviews() {
+  const first = await api('/api/reviews?page=1');
+  const rest = await Promise.all(Array.from({ length: Math.max(0, first.pages - 1) }, (_, i) => api(`/api/reviews?page=${i + 2}`)));
+  return [first, ...rest].flatMap((r) => r.reviews).sort((a, b) => new Date(b.date) - new Date(a.date));
+}
+// Loading every review takes one call to BigCommerce per product, so the menu badge reuses a load
+// from the last minute (e.g. the Reviews tab's own) instead of asking again straight away.
+let lastReviews = null;
+export function getAdminReviews() {
+  const promise = loadAllReviews();
+  lastReviews = { at: Date.now(), promise };
+  promise.catch(() => { lastReviews = null; });
+  return promise;
+}
+const recentReviews = () => (lastReviews && Date.now() - lastReviews.at < 60000 ? lastReviews.promise : getAdminReviews());
+// Show on the website (approved), hide (disapproved) or delete. Show and hide answer with the new status.
+const reviewAction = (action) => (review) => {
+  lastReviews = null;
+  return api('/api/reviews', { action, productId: review.product_id, id: review.id });
+};
+export const showReview = reviewAction('show');
+export const hideReview = reviewAction('hide');
+export const deleteReview = reviewAction('delete');
 
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;

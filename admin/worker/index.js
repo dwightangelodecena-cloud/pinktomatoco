@@ -6,7 +6,7 @@ import { createSession, readSession, verifyBigCommerceJwt } from './crypto.js';
 import { createProduct, deleteCategory, deleteProduct, listAdminProducts, listCategories, saveCategory, setProductVisible, updateProduct } from './catalog.js';
 import { deleteMethod, deleteTaxRate, deleteZone, getPayments, getShipping, getTax, saveMethod, saveTaxRate, saveZone } from './checkout-settings.js';
 import { SETTABLE_STATUSES, countOrdersToHandle, getOrderDetails, listOrders, salesSummary, setOrderStatus } from './orders.js';
-import { deleteCustomer, deleteReview, listCustomers, listReviews, listSubscribers, setReviewApproved } from './customers.js';
+import { deleteCustomer, deleteReview, listCustomers, listReviews, listSubscribers, setReviewStatus } from './customers.js';
 import { checkPin, pinStatus, resetPin, sendPinReset, setPin } from './pin.js';
 import { saveUpload, serveUpload } from './media.js';
 import { getContent, saveContent } from './content.js';
@@ -123,15 +123,15 @@ async function api(request, env, path) {
   switch (`${request.method} ${path}`) {
     case 'GET /api/me': return json({ email: session.email, store: env.STORE_HASH });
     case 'GET /api/counts': {
-      const [pendingOrders, reviews, subscribers, customers] = await Promise.all([
+      // Reviews waiting for approval are counted by the admin page from /api/reviews: asking every
+      // product for its reviews would not fit in this request's limit of calls to BigCommerce.
+      const [pendingOrders, subscribers, customers] = await Promise.all([
         countOrdersToHandle(bc),
-        listReviews(bc),
         bc.get('/v3/customers/subscribers?limit=1'),
         bc.get('/v3/customers?limit=1'),
       ]);
       return json({
         pendingOrders,
-        waitingReviews: reviews.filter((r) => !r.approved).length,
         subscribers: subscribers.meta.pagination.total,
         customers: customers.meta.pagination.total,
       });
@@ -217,11 +217,13 @@ async function api(request, env, path) {
       return json({ error: 'Unknown action.' }, 400);
     }
     case 'GET /api/subscribers': return json(await listSubscribers(bc));
-    case 'GET /api/reviews': return json(await listReviews(bc));
+    // One slice of the catalog's reviews (?page=1, 2, ...); the answer says how many slices there are.
+    case 'GET /api/reviews': return json(await listReviews(bc, Math.max(1, Number(url.searchParams.get('page')) || 1)));
     case 'POST /api/reviews': {
-      const { action, productId, id, approved } = body;
+      const { action, productId, id } = body;
       if (!isId(productId) || !isId(id)) return json({ error: 'Unknown review.' }, 400);
-      if (action === 'approve') { await setReviewApproved(bc, productId, id, approved); return json({ ok: true }); }
+      if (action === 'show') return json(await setReviewStatus(bc, productId, id, 'approved'));
+      if (action === 'hide') return json(await setReviewStatus(bc, productId, id, 'disapproved'));
       if (action === 'delete') { await deleteReview(bc, productId, id); return json({ ok: true }); }
       return json({ error: 'Unknown action.' }, 400);
     }

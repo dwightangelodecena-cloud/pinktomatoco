@@ -100,6 +100,8 @@ export default function Admin({ me }) {
     getCounts().then(setCounts).catch(() => {});
   }, []);
   useEffect(refreshCounts, [refreshCounts]);
+  // A tab that already knows a new figure (e.g. Reviews after approving one) sets it without a reload.
+  const patchCounts = useCallback((patch) => setCounts((c) => ({ ...c, ...patch })), []);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -125,7 +127,7 @@ export default function Admin({ me }) {
 
       <aside className={`admin-sidebar ${menuOpen ? 'is-open' : ''}`}>
         <div className="admin-brand">
-          <Link to="?tab=dashboard" onClick={guard}><img src="/logo.webp" alt="Pink Tomato admin" /></Link>
+          <Link to="?tab=dashboard" onClick={guard}><img src="/logo-lockup.png" alt="Pink Tomato Artisan Co. by Len Parent" /></Link>
           <button className="icon-button admin-menu-close" aria-label="Close admin menu" onClick={() => setMenuOpen(false)}><CloseIcon /></button>
         </div>
 
@@ -163,7 +165,7 @@ export default function Admin({ me }) {
 
       <main className="admin-main">
         <TabSafety key={tab.id} label={tab.label}>
-          <tab.Panel counts={counts} onChange={refreshCounts} setDirty={setDirty} startCard={startCard} />
+          <tab.Panel counts={counts} onChange={refreshCounts} patchCounts={patchCounts} setDirty={setDirty} startCard={startCard} />
         </TabSafety>
       </main>
     </div>

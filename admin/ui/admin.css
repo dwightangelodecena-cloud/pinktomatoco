@@ -26,7 +26,7 @@ body:has(.admin-shell) { padding-bottom: 0; }
 }
 
 .admin-brand { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 6px 12px; }
-.admin-brand img { display: block; width: 150px; height: auto; }
+.admin-brand img { display: block; width: 168px; height: auto; }
 
 .admin-nav { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
 .admin-nav p { margin: 14px 10px 4px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
@@ -640,16 +640,54 @@ a.admin-tile:hover { border-color: var(--accent); transform: translateY(-2px); }
 .admin-rank-figures { display: grid; justify-items: end; }
 .admin-rank-figures small { font-size: 12px; color: var(--muted); }
 
-/* Reviews */
-.admin-review { display: grid; gap: 8px; padding: 18px; }
-.admin-review-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
-.admin-review-head .stars { color: #e0a43a; }
+/* Reviews: one card per review, with its status, the product, and Show / Hide / Delete. */
+.admin-reviews { gap: 14px; }
+.admin-review { display: grid; gap: 10px; padding: 18px; border-left: 4px solid var(--line); }
+.admin-review.is-waiting { border-left-color: #e0a43a; }
+.admin-review.is-showing { border-left-color: var(--sage); }
+.admin-review.is-hidden { border-left-color: var(--line-strong); background: #fbf8f6; }
+.admin-review.is-hidden h3, .admin-review.is-hidden .admin-review-text { color: var(--muted); }
+.admin-review-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.admin-review-head .stars, .admin-modal-who .stars { display: inline-flex; gap: 1px; color: #e0a43a; }
+.admin-modal-who .stars { margin-left: auto; }
+.admin-review-status { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.admin-review-status.is-waiting { color: #7a5200; background: #fbeecb; }
+.admin-review-status.is-showing { color: #2f5a2c; background: #e3eedd; }
+.admin-review-status.is-hidden { color: var(--muted); background: #efe9e6; }
 .admin-review h3 { margin: 0; font-family: var(--font-display); font-size: 18px; font-weight: 500; }
-.admin-review-text { margin: 0; font-size: 15px; line-height: 1.6; color: var(--text); }
-.admin-review .admin-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 4px; }
-.admin-review .admin-actions .button { display: inline-flex; align-items: center; gap: 6px; }
-.admin-delete { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); }
+.admin-review-text { margin: 0; font-size: 15px; line-height: 1.6; color: var(--text); white-space: pre-line; }
+.admin-review-by { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0; font-size: 13px; color: var(--muted); }
+.admin-review-by strong { color: var(--ink); font-size: 14px; }
+.admin-review-by a { color: var(--muted); overflow-wrap: anywhere; }
+.admin-review-product { display: flex; align-items: center; gap: 10px; justify-self: start; max-width: 100%; padding: 6px 12px 6px 6px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: #fdf9f7; text-decoration: none; }
+.admin-review-product:hover { border-color: var(--line-strong); }
+.admin-review-product img, .admin-review-noimg { flex: none; width: 40px; height: 40px; border-radius: 8px; object-fit: cover; background: var(--cream); }
+.admin-review-product > span { display: grid; min-width: 0; }
+.admin-review-product strong { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.admin-review-product small { font-size: 12px; color: var(--muted); }
+.admin-review .admin-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 4px; }
+.admin-review .admin-actions .button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.admin-review .admin-actions .button:disabled { opacity: .6; cursor: wait; }
+.admin-delete { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; margin-left: auto; color: var(--muted); }
 .admin-delete:hover { color: var(--error); }
+.admin-reviews-problem { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 14px; }
+.admin-reviews-problem .form-message { margin: 0; }
+.admin-review .admin-actions .button { white-space: nowrap; }
+@media (max-width: 600px) {
+  .admin-review { padding: 16px 14px; }
+  .admin-review .admin-actions .button { flex: 1 1 auto; justify-content: center; }
+  .admin-delete { margin-left: 0; }
+  /* The four review lists as a tidy 2 x 2 on phones. */
+  .admin-reviews-filters .admin-filter.has-slide-pill { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; border-radius: 20px; }
+  .admin-reviews-filters .admin-filter button { justify-content: center; }
+}
+
+/* Toast: a short note after an action, bottom right (full width on phones). */
+.admin-toast-region { position: fixed; right: 24px; bottom: 20px; z-index: 90; display: grid; justify-items: end; pointer-events: none; }
+.admin-toast { margin: 0; max-width: min(420px, calc(100vw - 32px)); padding: 12px 18px; border-radius: 14px; font-size: 14px; line-height: 1.4; color: #fff; background: #2b2024; box-shadow: 0 18px 40px rgba(43, 32, 36, .3); animation: admin-pop .3s var(--ease) both; }
+.admin-toast.is-error { background: var(--error); }
+@media (max-width: 600px) { .admin-toast-region { left: 12px; right: 12px; bottom: 12px; justify-items: stretch; } .admin-toast { max-width: none; } }
+@media (prefers-reduced-motion: reduce) { .admin-toast { animation: none; } }
 
 @media (max-width: 600px) {
   .admin-panel-icon { width: 42px; height: 42px; border-radius: 14px; }

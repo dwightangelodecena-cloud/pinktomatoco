@@ -1,4 +1,5 @@
 import { AdminError } from './bigcommerce.js';
+import { STORE_ORIGIN } from './preview.js';
 // Customers, newsletter subscribers and product reviews.
 export async function listCustomers(bc, adminIds = []) {
   const customers = [];
@@ -29,27 +30,69 @@ export async function listSubscribers(bc) {
     .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
 }
 
-// BigCommerce keeps reviews per product. One request per product, in groups, keeps
-// each call under Cloudflare's request limit for a catalog of this size.
-export async function listReviews(bc) {
-  const { data: products } = await bc.get('/v3/catalog/products?limit=45&include_fields=id,name,custom_url,reviews_count&sort=id&direction=desc');
-  const withReviews = products.filter((p) => p.reviews_count > 0);
-  const lists = await Promise.all(withReviews.map((p) => bc.get(`/v3/catalog/products/${p.id}/reviews?limit=250`)));
-  return lists.flatMap(({ data }, i) => data.map((r) => ({
-    id: r.id,
-    product_id: withReviews[i].id,
-    product: { name: withReviews[i].name, slug: withReviews[i].custom_url.url.replace(/^\/|\/$/g, '') },
-    rating: r.rating,
-    name: r.name,
-    subject: r.title,
-    comments: r.text,
-    approved: r.status === 'approved',
-    created_at: r.date_created,
-  }))).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+// Product reviews. BigCommerce keeps them per product, and a product's reviews_count leaves out
+// reviews still waiting for approval, so every product has to be asked. The free Cloudflare plan
+// allows 50 calls to BigCommerce per request, so each request covers one slice of the catalog
+// (REVIEW_SLICE products plus one call for the slice itself); the admin page asks for every slice.
+const REVIEW_SLICE = 40;
+// Cloudflare keeps at most 6 connections open at once, so more at a time would only queue.
+const AT_ONCE = 6;
+export const REVIEW_STATUSES = ['approved', 'pending', 'disapproved'];
+
+async function eachLimited(items, limit, fn) {
+  const results = new Array(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const i = next++;
+      results[i] = await fn(items[i]);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return results;
 }
 
-export const setReviewApproved = (bc, productId, id, approved) =>
-  bc.put(`/v3/catalog/products/${productId}/reviews/${id}`, { status: approved ? 'approved' : 'disapproved' });
+async function reviewsOf(bc, productId) {
+  const reviews = [];
+  for (let page = 1, pages = 1; page <= pages; page++) {
+    const { data, meta } = await bc.get(`/v3/catalog/products/${productId}/reviews?limit=250&page=${page}`);
+    reviews.push(...data);
+    pages = meta.pagination.total_pages;
+  }
+  return reviews;
+}
+
+const toAdminReview = (r, p) => ({
+  id: r.id,
+  product_id: p.id,
+  product_name: p.name,
+  product_url: `${STORE_ORIGIN}${p.custom_url.url}`,
+  product_visible: p.is_visible,
+  thumbnail: p.primary_image?.url_thumbnail || '',
+  title: r.title,
+  text: r.text,
+  rating: r.rating,
+  name: r.name,
+  email: r.email,
+  date: r.date_reviewed || r.date_created,
+  status: r.status,
+});
+
+// One slice of the catalog (page 1, 2, ...) and every review on those products, newest first.
+export async function listReviews(bc, page = 1) {
+  const { data: products, meta } = await bc.get(`/v3/catalog/products?limit=${REVIEW_SLICE}&page=${page}&sort=id&include=primary_image&include_fields=id,name,custom_url,is_visible`);
+  const lists = await eachLimited(products, AT_ONCE, (p) => reviewsOf(bc, p.id));
+  const reviews = lists.flatMap((list, i) => list.map((r) => toAdminReview(r, products[i])))
+    .sort((a, b) => new Date(b.date) - new Date(a.date));
+  return { reviews, page, pages: meta.pagination.total_pages };
+}
+
+// Show (approved), hide (disapproved) or put back to waiting (pending). Answers with the review's new status.
+export async function setReviewStatus(bc, productId, id, status) {
+  if (!REVIEW_STATUSES.includes(status)) throw new AdminError('Unknown review status.');
+  const { data } = await bc.put(`/v3/catalog/products/${productId}/reviews/${id}`, { status });
+  return { id: data.id, status: data.status };
+}
 
 export const deleteReview = (bc, productId, id) => bc.delete(`/v3/catalog/products/${productId}/reviews/${id}`);
 

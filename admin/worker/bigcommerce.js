@@ -16,11 +16,17 @@ export function client(env, token) {
   // Local development only: the installed app has one token with every permission, but locally the
   // store's Products/Orders key has no Content permission, so widget and page calls use the Content key.
   const tokenFor = (path) => (env.DEV_MODE === '1' && env.DEV_CONTENT_TOKEN && path.startsWith('/v3/content') ? env.DEV_CONTENT_TOKEN : token);
-  async function call(path, options = {}) {
+  async function call(path, options = {}, retries = 2) {
     const response = await fetch(`${API}/${env.STORE_HASH}${path}`, {
       ...options,
       headers: { 'X-Auth-Token': tokenFor(path), Accept: 'application/json', 'Content-Type': 'application/json', ...options.headers },
     });
+    // Too many calls at once (the Reviews tab asks every product): wait as long as BigCommerce says, then try again.
+    if (response.status === 429 && retries > 0) {
+      const wait = Math.min(Number(response.headers.get('X-Rate-Limit-Time-Reset-Ms')) || 1000, 5000);
+      await new Promise((done) => setTimeout(done, wait));
+      return call(path, options, retries - 1);
+    }
     if (response.status === 204) return null;
     const body = await response.json().catch(() => null);
     if (response.status === 409 || response.status === 422) {
