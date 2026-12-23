@@ -1,0 +1,7 @@
+# Security headers for the admin pages (Cloudflare static assets).
+# frame-ancestors: only this store's BigCommerce control panel may show the admin in a frame.
+/*
+  Content-Security-Policy: frame-ancestors 'self' https://store-v7sdscf7vw.mybigcommerce.com https://*.bigcommerce.com; base-uri 'self'; object-src 'none'; form-action 'self'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=()

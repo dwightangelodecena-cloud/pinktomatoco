@@ -29,7 +29,8 @@ export async function verifyBigCommerceJwt(token, env) {
   const claims = await verifyHs256(token, env.BC_CLIENT_SECRET);
   const now = Math.floor(Date.now() / 1000);
   if (!claims || claims.aud !== env.BC_CLIENT_ID) return null;
-  if (claims.exp && claims.exp < now) return null;
+  // BigCommerce tokens always carry an expiry: one without is refused. 60 s allows for clock drift.
+  if (!Number.isFinite(claims.exp) || claims.exp + 60 < now) return null;
   if (claims.nbf && claims.nbf > now + 60) return null;
   return claims;
 }
@@ -52,6 +53,6 @@ export async function readSession(request, env) {
   const auth = request.headers.get('Authorization') || '';
   if (!auth.startsWith('Bearer ')) return null;
   const claims = await verifyHs256(auth.slice(7), env.SESSION_SECRET);
-  if (!claims || claims.exp < Math.floor(Date.now() / 1000) || claims.sub !== env.STORE_HASH) return null;
+  if (!claims || !(claims.exp >= Math.floor(Date.now() / 1000)) || claims.sub !== env.STORE_HASH) return null;
   return claims;
 }

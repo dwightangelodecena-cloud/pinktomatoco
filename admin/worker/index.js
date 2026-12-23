@@ -18,6 +18,10 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), {
   headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
 });
 const isId = (n) => Number.isInteger(n) && n > 0;
+// A control-panel token (load, uninstall, remove_user) for this store. Any shop customer can get a token
+// signed with the same secret ("current_customer"), which must never pass here.
+const fromControlPanel = (claims, env) => Boolean(claims?.user) && claims.operation !== 'current_customer'
+  && String(claims.sub || '').replace('stores/', '') === env.STORE_HASH;
 
 // The admin page reads its session from the address fragment, which never reaches a server log.
 const openAdmin = (url, session) => Response.redirect(new URL(`/#session=${encodeURIComponent(session)}`, url).toString(), 302);
@@ -47,14 +51,13 @@ async function auth(request, env) {
 
 async function load(request, env) {
   const claims = await verifyBigCommerceJwt(new URL(request.url).searchParams.get('signed_payload_jwt'), env);
-  const storeHash = String(claims?.sub || '').replace('stores/', '');
-  if (!claims || storeHash !== env.STORE_HASH) return new Response('Please open the admin from the BigCommerce control panel.', { status: 401 });
-  return openAdmin(request.url, await createSession(env, { storeHash, user: claims.user }));
+  if (!fromControlPanel(claims, env)) return new Response('Please open the admin from the BigCommerce control panel.', { status: 401 });
+  return openAdmin(request.url, await createSession(env, { storeHash: env.STORE_HASH, user: claims.user }));
 }
 
 async function uninstall(request, env) {
   const claims = await verifyBigCommerceJwt(new URL(request.url).searchParams.get('signed_payload_jwt'), env);
-  if (!claims) return new Response('Not allowed', { status: 401 });
+  if (!fromControlPanel(claims, env)) return new Response('Not allowed', { status: 401 });
   await env.STORE.delete(`token:${env.STORE_HASH}`);
   return new Response('Uninstalled');
 }
@@ -63,7 +66,8 @@ async function uninstall(request, env) {
 // per user (each visit gets a fresh 12-hour session from /load), so this only confirms the call is genuine.
 async function removeUser(request, env) {
   const claims = await verifyBigCommerceJwt(new URL(request.url).searchParams.get('signed_payload_jwt'), env);
-  return new Response(claims ? 'OK' : 'Not allowed', { status: claims ? 200 : 401 });
+  const ok = fromControlPanel(claims, env);
+  return new Response(ok ? 'OK' : 'Not allowed', { status: ok ? 200 : 401 });
 }
 
 // The shop's Admin button. The storefront asks BigCommerce for a "current customer" token, signed with
@@ -73,9 +77,11 @@ const shopCors = { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-stor
 
 async function shopLogin(request, env) {
   if (request.method === 'GET') return new Response(JSON.stringify({ clientId: env.BC_CLIENT_ID }), { headers: shopCors });
+  if (request.method !== 'POST' || new URL(request.url).pathname !== '/shop-login') return new Response('Not found', { status: 404 });
   const form = await request.formData().catch(() => null);
   let token = String(form?.get('token') || '').trim();
-  if (token.startsWith('{')) token = JSON.parse(token).token || ''; // BigCommerce may answer as {"token": "..."}
+  // BigCommerce may answer as {"token": "..."}
+  if (token.startsWith('{')) { try { token = String(JSON.parse(token).token || ''); } catch { token = ''; } }
   const claims = await verifyBigCommerceJwt(token, env);
   const allowed = String(env.ADMIN_CUSTOMER_IDS || '').split(',').map((s) => Number(s.trim())).filter(Boolean);
   const customer = claims?.customer;

@@ -5,3 +5,10 @@ dist
 .env.*.local
 *.log
 .DS_Store
+
+# Secrets, wherever they sit
+.dev.vars
+.dev.vars.*
+secrets.stencil.json
+.stencil
+*.pem

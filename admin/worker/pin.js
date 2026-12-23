@@ -3,7 +3,9 @@
 // Only a salted PBKDF2 hash is kept in KV, never the code. Wrong codes are counted: 5 misses lock code
 // entry for 15 minutes. A forgotten code can be reset with a one-time code emailed to the admin.
 import { AdminError } from './bigcommerce.js';
-import { emailEnabled, sendEmail } from './verify.js';
+import { emailEnabled, sendEmail, underRateLimit } from './verify.js';
+
+const TOO_FAST = 'Too many tries. Please wait a minute and try again.';
 
 const ITERATIONS = 100000;
 const MAX_MISSES = 5;
@@ -46,6 +48,7 @@ export async function pinStatus(env, email) {
 // Throws a friendly AdminError when the code is wrong, missing or locked.
 export async function checkPin(env, email, pin) {
   const id = await idFor(env, email);
+  if (!(await underRateLimit(env, `pin:${id}`))) throw new AdminError(TOO_FAST);
   const saved = JSON.parse((await env.STORE.get(`pin:${id}`)) || 'null');
   if (!saved) throw new AdminError('Set your security code on the Profile tab first.');
   const misses = Number(await env.STORE.get(`pin-miss:${id}`)) || 0;
@@ -88,6 +91,7 @@ export async function sendPinReset(env, email) {
 export async function resetPin(env, email, { code, next }) {
   if (!validPin(next)) throw new AdminError('Your new security code must be exactly 6 numbers.');
   const id = await idFor(env, email);
+  if (!(await underRateLimit(env, `pin-reset:${id}`))) throw new AdminError(TOO_FAST);
   const saved = JSON.parse((await env.STORE.get(`pin-reset:${id}`)) || 'null');
   if (!saved) throw new AdminError('That emailed code has expired. Send a new one.');
   if (validPin(code) && same(await derive(String(code), saved.salt), saved.hash)) {

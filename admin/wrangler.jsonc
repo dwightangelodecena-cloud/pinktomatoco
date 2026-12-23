@@ -16,6 +16,11 @@
   "kv_namespaces": [
     { "binding": "STORE", "id": "5c306f9fbf7a4c408baabc6a83b81d5b" }
   ],
+  // Caps guesses at the emailed and admin codes (worker/verify.js). The KV try-counters alone can be
+  // outrun by many requests sent at the same moment.
+  "ratelimits": [
+    { "name": "CODE_LIMIT", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }
+  ],
   "vars": {
     "STORE_HASH": "v7sdscf7vw",
     "CHANNEL_ID": "1",

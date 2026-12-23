@@ -101,7 +101,8 @@ export function widgetSettings(key, value, origin, featuredIds) {
   }
   if (key === 'promos') {
     const v = value || {};
-    const link = (l) => (/^\/[^\s"'<>]*$/.test(String(l || '')) ? String(l) : '/shop-all/');
+    // A path on the shop only: "//other-site.com" or "/\other-site.com" would leave the shop.
+    const link = (l) => (/^\/(?![/\\])[^\s"'<>\\]*$/.test(String(l || '')) ? String(l) : '/shop-all/');
     const img = (src) => (src ? imageUrl(src, origin) : '');
     const data = {
       show: v.show !== false,

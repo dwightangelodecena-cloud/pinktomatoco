@@ -12,11 +12,11 @@
     "@imgly/background-removal": "^1.4.5",
     "react": "18.3.1",
     "react-dom": "18.3.1",
-    "react-router-dom": "6.26.2"
+    "react-router-dom": "6.30.6"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "4.3.2",
-    "vite": "5.4.8",
-    "wrangler": "4.154.0"
+    "vite": "5.4.21",
+    "wrangler": "4.177.0"
   }
 }

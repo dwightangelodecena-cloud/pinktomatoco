@@ -22,5 +22,5 @@ export async function serveUpload(env, id) {
   if (!/^[0-9a-f-]{36}\.(jpg|png|webp)$/.test(id)) return new Response('Not found', { status: 404 });
   const { value, metadata } = await env.STORE.getWithMetadata(`media:${id}`, { type: 'arrayBuffer' });
   if (!value) return new Response('Not found', { status: 404 });
-  return new Response(value, { headers: { 'Content-Type': metadata?.type || 'application/octet-stream', 'Cache-Control': 'public, max-age=31536000, immutable', 'Access-Control-Allow-Origin': '*' } });
+  return new Response(value, { headers: { 'Content-Type': metadata?.type || 'application/octet-stream', 'Cache-Control': 'public, max-age=31536000, immutable', 'Access-Control-Allow-Origin': '*', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; sandbox" } });
 }

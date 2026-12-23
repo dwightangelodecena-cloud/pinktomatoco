@@ -11,6 +11,8 @@
 // Emails go through Resend (https://resend.com): RESEND_API_KEY is a secret, MAIL_FROM a var such as
 // "Pink Tomato <hello@pinktomatoco.com>" on a domain verified in Resend.
 
+import { AdminError } from './bigcommerce.js';
+
 const CODE_TTL = 600; // seconds a code lasts
 const TOKEN_TTL = 900; // seconds a "verified" token lasts after a right code
 const MAX_TRIES = 5;
@@ -46,6 +48,8 @@ function cors(request) {
 }
 
 export const emailEnabled = (env) => Boolean(env.RESEND_API_KEY && env.MAIL_FROM);
+// Cloudflare's rate limiter (CODE_LIMIT in wrangler.jsonc): 10 requests a minute per key.
+export const underRateLimit = async (env, key) => !env.CODE_LIMIT || (await env.CODE_LIMIT.limit({ key })).success;
 const enabled = (env) => Boolean(env.RESEND_API_KEY && env.MAIL_FROM);
 const cleanEmail = (value) => String(value || '').trim().toLowerCase().slice(0, 254);
 const validEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
@@ -152,9 +156,12 @@ export async function verifyRoute(request, env, pathname, bcFor) {
   if (!purpose) return reply({ error: 'Unknown request.' }, 400);
   const id = await hmac(env, `id:${email}`);
   const codeKey = `verify-code:${purpose}:${id}`;
+  const visitor = request.headers.get('CF-Connecting-IP') || 'local';
+  if (!(await underRateLimit(env, `verify:${id}`)) || !(await underRateLimit(env, `verify-ip:${visitor}`))) {
+    return reply({ error: 'Too many tries. Please wait a minute and try again.' }, 429);
+  }
 
   if (pathname === '/verify/send') {
-    const visitor = request.headers.get('CF-Connecting-IP') || 'local';
     if (await overLimit(env, `ip:${await hmac(env, visitor)}`, SENDS_PER_VISITOR) || await overLimit(env, `email:${id}`, SENDS_PER_EMAIL)) {
       return reply({ error: 'Too many codes were asked for. Please wait a while and try again.' }, 429);
     }
@@ -204,7 +211,8 @@ export async function verifyRoute(request, env, pathname, bcFor) {
     try {
       await bc.put('/v3/customers', [{ id: customer.id, authentication: { force_password_reset: false, new_password: password } }]);
     } catch (err) {
-      return reply({ error: err.message || 'That password could not be saved. Try a different one.' }, 400);
+      // Only BigCommerce's own wording about the password (AdminError) is shown, never internal details.
+      return reply({ error: (err instanceof AdminError && err.message) || 'That password could not be saved. Try a different one.' }, 400);
     }
     return reply({ ok: true });
   }

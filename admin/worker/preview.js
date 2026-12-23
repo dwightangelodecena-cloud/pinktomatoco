@@ -122,10 +122,13 @@ export async function previewGraphql(request) {
   if (request.method !== 'POST') return new Response('Not found', { status: 404, headers: cors });
   const auth = request.headers.get('Authorization') || '';
   if (!/^Bearer [\w.-]+$/.test(auth)) return new Response('Not allowed', { status: 401, headers: cors });
+  // Product lookups only: no mutations (sign-in, cart, ...) through this public relay, and no huge bodies.
+  const body = await request.text();
+  if (body.length > 20000 || /\bmutation\b/i.test(body)) return new Response('Not allowed', { status: 403, headers: cors });
   const res = await fetch(`${STORE_ORIGIN}/graphql`, {
     method: 'POST',
     headers: { Authorization: auth, 'Content-Type': 'application/json', Origin: STORE_ORIGIN },
-    body: await request.text(),
+    body,
   });
   return new Response(res.body, { status: res.status, headers: { ...cors, 'Content-Type': 'application/json' } });
 }
