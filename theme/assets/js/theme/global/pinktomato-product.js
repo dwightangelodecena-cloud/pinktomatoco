@@ -137,6 +137,38 @@ function initZoom() {
     });
 }
 
+// Product photos sit in one row you can swipe. Arrows show on computers when
+// there are more photos to either side, and the chosen photo slides into view.
+function initThumbRow() {
+    const smooth = () => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+    Array.from(document.querySelectorAll('[data-pt-thumbs]')).forEach((wrap) => {
+        if (wrap.dataset.ptReady) return;
+        wrap.dataset.ptReady = '1';
+        const row = wrap.querySelector('.product-thumbs');
+        if (!row) return;
+        const update = () => {
+            const max = row.scrollWidth - row.clientWidth;
+            wrap.classList.toggle('can-left', row.scrollLeft > 2);
+            wrap.classList.toggle('can-right', row.scrollLeft < max - 2);
+        };
+        const step = (dir) => row.scrollBy({ left: dir * row.clientWidth * 0.8, behavior: smooth() });
+        const prev = wrap.querySelector('[data-pt-thumbs-prev]');
+        const next = wrap.querySelector('[data-pt-thumbs-next]');
+        if (prev) prev.addEventListener('click', () => step(-1));
+        if (next) next.addEventListener('click', () => step(1));
+        row.addEventListener('scroll', update, { passive: true });
+        window.addEventListener('resize', update);
+        row.addEventListener('click', (event) => {
+            const thumb = event.target.closest ? event.target.closest('.product-thumb') : null;
+            if (!thumb) return;
+            const left = thumb.offsetLeft - (row.clientWidth - thumb.offsetWidth) / 2;
+            row.scrollTo({ left: Math.max(0, left), behavior: smooth() });
+        });
+        Array.from(row.querySelectorAll('img')).forEach((img) => img.addEventListener('load', update));
+        update();
+    });
+}
+
 function priceText(scope) {
     const price = Array.from(scope.querySelectorAll('.product-price')).find((el) => el.style.display !== 'none');
     return price ? price.textContent.trim() : '';
@@ -238,7 +270,8 @@ async function initAlsoLike(productId) {
     const section = document.querySelector('[data-pt-also-like]');
     const grid = section && section.querySelector('[data-pt-also-like-grid]');
     const have = grid ? grid.children.length : 0;
-    if (!grid || have >= 4 || !storefrontToken) return;
+    const want = window.matchMedia('(min-width: 1600px)').matches ? 5 : 4;
+    if (!grid || have >= want || !storefrontToken) return;
     try {
         const response = await fetch('/graphql', {
             method: 'POST',
@@ -248,7 +281,7 @@ async function initAlsoLike(productId) {
         });
         const { data } = await response.json();
         const shown = new Set(Array.from(grid.querySelectorAll('[data-product-id]')).map((el) => Number(el.dataset.productId)));
-        const others = data.site.products.edges.map((e) => e.node).filter((p) => p.entityId !== Number(productId) && !shown.has(p.entityId)).slice(0, 4 - have);
+        const others = data.site.products.edges.map((e) => e.node).filter((p) => p.entityId !== Number(productId) && !shown.has(p.entityId)).slice(0, want - have);
         if (!others.length) return;
         grid.insertAdjacentHTML('beforeend', others.map((p, i) => card(p, have + i, { badge: false })).join(''));
         section.hidden = false;
@@ -261,6 +294,7 @@ export default function pinkTomatoProduct(context) {
     storefrontToken = context.storefrontApiToken;
     document.querySelectorAll('form[data-cart-item-add]').forEach(initForm);
     initZoom();
+    initThumbRow();
     initStickyBar();
     initProductStory();
     initScentRow(context.productId);
@@ -279,5 +313,6 @@ export default function pinkTomatoProduct(context) {
     // Quick View content arrives later, so pick up its form when it appears.
     new MutationObserver(() => {
         document.querySelectorAll('#modal form[data-cart-item-add]').forEach(initForm);
+        if (document.querySelector('#modal [data-pt-thumbs]:not([data-pt-ready])')) initThumbRow();
     }).observe(document.body, { childList: true, subtree: true });
 }

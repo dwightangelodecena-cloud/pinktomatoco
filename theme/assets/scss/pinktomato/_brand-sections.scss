@@ -91,40 +91,40 @@
 @media (prefers-reduced-motion: reduce) { .lockup-name { transition: none; } }
 
 // Nav bar. Phones: centred between the menu button and the search / cart icons.
-.nav-logo.lockup { --lk-name: 19px; --lk-sub: 6.2px; --lk-sig: 29px; }
+.nav-logo.lockup { --lk-name: 17px; --lk-sub: 5.5px; --lk-sig: 29.5px; }
 // Very narrow phones: the signature line stays in the footer only.
 @media (max-width: 339px) {
     .nav-logo.lockup .lockup-by { display: none; }
 }
 @media (min-width: 992px) {
-    .nav-logo.lockup { --lk-name: 25px; --lk-sub: 7.8px; --lk-sig: 36px; transform-origin: left center; }
+    .nav-logo.lockup { --lk-name: 21.8px; --lk-sub: 6.9px; --lk-sig: 37px; transform-origin: left center; }
     .nav-logo.lockup.is-visible { width: auto; margin-right: 26px; overflow: visible; }
     // the bar shrinks from 76px to 64px on scroll; the lockup shrinks with it
     .is-scrolled .nav-logo.lockup.is-visible { transform: scale(.8); }
 }
 @media (min-width: 992px) and (max-width: 1279px) {
-    .nav-logo.lockup { --lk-name: 23.5px; --lk-sub: 7.2px; --lk-sig: 33px; }
+    .nav-logo.lockup { --lk-name: 21px; --lk-sub: 6.6px; --lk-sig: 35px; }
     .nav-logo.lockup.is-visible { margin-right: 12px; }
 }
 // 992–1099: the tightest desktop width
 @media (min-width: 992px) and (max-width: 1099px) {
-    .nav-logo.lockup { --lk-name: 20px; --lk-sub: 6.3px; --lk-sig: 30px; }
+    .nav-logo.lockup { --lk-name: 19.5px; --lk-sub: 6.2px; --lk-sig: 34px; }
     .nav-logo.lockup.is-visible { margin-right: 6px; }
     .main-menu-list > li > .main-menu-link { padding-left: 6px; padding-right: 6px; }
     .header-tools { margin-left: 10px; }
 }
 
 // The big centred block (hidden on every page today, kept styled in case it comes back)
-.header-logo .logo.lockup { display: inline-flex; --lk-name: 40px; --lk-sub: 10.4px; --lk-sig: 58px; }
+.header-logo .logo.lockup { display: inline-flex; --lk-name: 40px; --lk-sub: 10.4px; --lk-sig: 66px; }
 @media (min-width: 768px) {
-    .header-logo .logo.lockup { --lk-name: 54px; --lk-sub: 12.6px; --lk-sig: 74px; }
+    .header-logo .logo.lockup { --lk-name: 54px; --lk-sub: 12.6px; --lk-sig: 84px; }
 }
 
 // Footer: a grander lockup in warm ivory, champagne and cream on the dark footer, the tagline under it
 .footer-branding .logo.lockup {
     --lk-name: 38px;
     --lk-sub: 10.8px;
-    --lk-sig: 70px;
+    --lk-sig: 80px;
     --lk-name-color: #fbf3e6;
     --lk-sub-color: #e3c39b;
     --lk-by-color: #cdb9a8;
@@ -135,7 +135,7 @@
     background: none;
 }
 @media (min-width: 992px) {
-    .footer-branding .logo.lockup { --lk-name: 44px; --lk-sub: 11.8px; --lk-sig: 82px; }
+    .footer-branding .logo.lockup { --lk-name: 44px; --lk-sub: 11.8px; --lk-sig: 94px; }
 }
 .footer-branding .logo.lockup:hover { transform: none; }
 .footer-branding .lockup:hover .lockup-name { color: var(--ember-hot); }
@@ -479,4 +479,90 @@
 @media (max-width: 767px) {
     .pt-free-ship { padding: 12px var(--gutter, 16px); }
     .pt-free-ship-note { font-size: 12px; }
+}
+
+/* Product photos: one row of thumbnails you can swipe (arrows on computers) */
+.product-images { min-width: 0; }
+.product-thumbs-wrap { position: relative; min-width: 0; max-width: 100%; margin-top: 14px; }
+.product-thumbs-wrap .product-thumbs {
+    position: relative;
+    flex-wrap: nowrap;
+    gap: 10px;
+    margin: -6px -4px 0;
+    padding: 6px 4px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 4px;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+}
+.product-thumbs-wrap .product-thumbs::-webkit-scrollbar { display: none; }
+.product-thumbs-wrap .product-thumb { flex: none; scroll-snap-align: start; }
+.product-thumbs-wrap.can-right .product-thumbs {
+    -webkit-mask-image: linear-gradient(90deg, #000 82%, transparent);
+    mask-image: linear-gradient(90deg, #000 82%, transparent);
+}
+.product-thumbs-wrap.can-left .product-thumbs {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%);
+    mask-image: linear-gradient(90deg, transparent, #000 18%);
+}
+.product-thumbs-wrap.can-left.can-right .product-thumbs {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+}
+.product-thumbs-nav {
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    display: none;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    margin-top: -17px;
+    padding: 0;
+    color: var(--ink, #2b2024);
+    background: #fff;
+    border: 1px solid rgba(43, 32, 36, .12);
+    border-radius: 50%;
+    box-shadow: 0 4px 14px rgba(43, 32, 36, .14);
+    cursor: pointer;
+    transition: transform .2s, box-shadow .2s;
+}
+.product-thumbs-nav:hover { transform: scale(1.08); box-shadow: 0 6px 18px rgba(43, 32, 36, .2); }
+.product-thumbs-nav--prev { left: -6px; }
+.product-thumbs-nav--prev svg { transform: rotate(90deg); }
+.product-thumbs-nav--next { right: -6px; }
+.product-thumbs-nav--next svg { transform: rotate(-90deg); }
+@media (hover: hover) and (pointer: fine) {
+    .product-thumbs-wrap.can-left .product-thumbs-nav--prev,
+    .product-thumbs-wrap.can-right .product-thumbs-nav--next { display: grid; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .product-thumbs-wrap .product-thumbs { scroll-behavior: auto; }
+    .product-thumbs-nav { transition: none; }
+}
+
+/* Product page on computers: the photo and its thumbnail row fit on screen together */
+@media (min-width: 992px) {
+    .product-page .product-top {
+        grid-template-columns: minmax(0, unquote("min(53%, max(440px, calc(100vh - 264px)))")) minmax(0, 1fr);
+    }
+}
+
+/* Product cards: more room between cards, and five across on wide screens so they don't get oversized */
+@media (min-width: 1280px) {
+    .product-grid { column-gap: 40px; }
+}
+@media (min-width: 1600px) {
+    .product-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: 44px; }
+    // Featured seven: five, then two centred.
+    .featured .product-grid.is-featured { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+    .featured .product-grid.is-featured > * { grid-column: span 2; }
+    .featured .product-grid.is-featured > :nth-child(5):nth-last-child(3) { grid-column: auto / span 2; }
+    .featured .product-grid.is-featured > :nth-child(6):nth-last-child(2) { grid-column: 4 / span 2; }
+}
+@media (max-width: 1599px) {
+    .products-related .product-grid > :nth-child(n + 5) { display: none; }
 }

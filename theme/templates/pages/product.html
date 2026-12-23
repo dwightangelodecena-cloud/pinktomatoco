@@ -67,7 +67,7 @@ product:
                 <a href="/shop-all/" class="text-link">Shop everything {{> components/pinktomato/icon name="arrow-right" size="16"}}</a>
             </div>
             <div class="product-grid" data-pt-also-like-grid>
-                {{#each (limit product.related_products 4)}}
+                {{#each (limit product.related_products 5)}}
                     {{> components/pinktomato/product-card product=this index=@index}}
                 {{/each}}
             </div>

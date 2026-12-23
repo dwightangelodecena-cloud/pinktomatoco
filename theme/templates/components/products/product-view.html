@@ -31,6 +31,8 @@
             </a>
         </figure>
         {{#if product.images.length '>' 1}}
+            <div class="product-thumbs-wrap" data-pt-thumbs>
+            <button type="button" class="product-thumbs-nav product-thumbs-nav--prev" data-pt-thumbs-prev tabindex="-1" aria-hidden="true"><svg class="pt-i" width="18" height="18"><use href="#pt-chevron"></use></svg></button>
             <div class="product-thumbs">
                 {{#each product.images}}
                     <a href="{{getImage this 'zoom_size'}}"
@@ -43,6 +45,8 @@
                         <img src="{{getImage this 'productview_thumb_size'}}" alt="">
                     </a>
                 {{/each}}
+            </div>
+            <button type="button" class="product-thumbs-nav product-thumbs-nav--next" data-pt-thumbs-next tabindex="-1" aria-hidden="true"><svg class="pt-i" width="18" height="18"><use href="#pt-chevron"></use></svg></button>
             </div>
         {{/if}}
     </div>
